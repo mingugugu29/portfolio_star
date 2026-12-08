@@ -1,7 +1,4 @@
 /* 북극성 프로필 */
-.north-link{cursor:pointer}
-.north-link .north-star{transform-box:fill-box;transform-origin:center;transition:scale .35s}
-.north-link:hover .north-star,.north-link:focus-visible .north-star{scale:2}
 
 .view-flight .about{display:none}
 .slide.profile{--color:#c7b885;--shade:#6b5c30;--accent:#f1dfaa}

@@ -44,6 +44,7 @@
 .motion .is-active .device.back img{animation-delay:-2.5s}
 .motion .is-active .slide-ring{animation:spin 26s linear infinite}
 @keyframes float{50%{translate:0 -9px}}
+@keyframes spin{to{rotate:1turn}}
 @keyframes sheen{0%,55%{translate:-110% 0}90%,100%{translate:110% 0}}
 
 .dots{position:fixed;right:18px;top:50%;translate:0 -50%;z-index:9;display:flex;flex-direction:column;gap:6px;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}

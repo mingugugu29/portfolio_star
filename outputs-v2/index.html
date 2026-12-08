@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MINYOUNG — Find your north</title>
+<title>MINYOUNG — One guiding star.</title>
 <meta name="description" content="박민영 UX/UI 포트폴리오 — 북두칠성을 따라, 사람을 위한 경험의 방향을 찾습니다. 임시 디자인 시안.">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/hero.css">
@@ -16,9 +16,10 @@
 <canvas id="sky" aria-hidden="true"></canvas>
 <header><a class="brand" href="#home" aria-label="처음으로">MINYOUNG<span>.</span></a><nav aria-label="주 메뉴"><a href="#work">Work</a><a href="#about">About</a><a href="#lab">Lab</a><a href="#contact">Contact</a></nav></header>
 <main>
-<section class="hero" id="home"><div class="hero-copy"><span class="eyebrow">PARK MINYOUNG · UX/UI DESIGNER</span><h1>Find your<br><em>north.</em></h1><p>작은 질문과 발견을 연결해,<br>사람을 위한 경험의 방향을 찾습니다.</p><a class="text-link" href="#work">프로젝트 탐험하기</a></div>
-<svg class="constellation" viewBox="0 0 600 550" aria-labelledby="star-title"><title id="star-title">일곱 별의 북두칠성과 북극성을 향한 길</title><defs><radialGradient id="halo"><stop stop-color="#9cbef7" stop-opacity=".22"/><stop offset="1" stop-color="#9cbef7" stop-opacity="0"/></radialGradient></defs><circle cx="300" cy="250" r="245" fill="url(#halo)"/><path class="north-guide" d="M455 300 L500 40"/><circle class="north-star" cx="500" cy="40" r="5"/><path class="north-cross" d="M500 27 V53 M487 40 H513"/><text class="north-label" x="442" y="17">NORTH STAR</text><path class="path" pathLength="650" d="M75 310 L165 255 L255 270 L335 310 L455 300 L475 185 L345 205 L335 310"/><text x="190" y="425" class="constellation-name">The Big Dipper</text><text x="190" y="455" class="constellation-note">작은 발견들을 연결해, 나아갈 방향을 찾습니다.</text><circle class="star" cx="75" cy="310" r="4"/><a href="#woori" class="star-link" aria-label="우리사이 프로젝트로 이동"><circle class="star" cx="165" cy="255" r="5"/><text class="star-label" x="127" y="285">우리사이</text></a><a href="#olive" class="star-link" aria-label="올리브영 오늘드림 프로젝트로 이동"><circle class="star" cx="255" cy="270" r="5"/><text class="star-label" x="220" y="251">올리브영 오늘드림</text></a><a href="#bodylog" class="star-link" aria-label="BODY LOG 프로젝트로 이동"><circle class="star" cx="335" cy="310" r="5"/><text class="star-label" x="297" y="340">BODY LOG</text></a><a href="#gurumi" class="star-link" aria-label="구르미 프로젝트로 이동"><circle class="star" cx="455" cy="300" r="5"/><text class="star-label" x="417" y="330">구르미</text></a><circle class="star" cx="475" cy="185" r="4"/><a href="#nuvi" class="star-link" aria-label="Nuvi 프로젝트로 이동"><circle class="star" cx="345" cy="205" r="5"/><text class="star-label" x="310" y="186">Nuvi</text></a></svg>
-<div class="hero-bottom"><span>SCROLL TO EXPLORE</span><span>SEVEN STARS. FIVE STORIES. ONE DIRECTION.</span></div></section>
+<section class="hero" id="home"><canvas aria-hidden="true"></canvas>
+<a class="cover-north" href="#profile" aria-label="북극성: 프로필로 이동"><span>ABOUT ME</span></a>
+<div class="hero-copy"><p class="eyebrow">UX/UI DESIGNER</p><h1><span>One guiding star.</span> <em>Infinite discoveries.</em></h1><p class="cover-korean">하나의 방향, 끝없는 발견.</p><a class="cover-explore" href="#work">EXPLORE MY WORK ↓</a></div>
+<button class="cover-replay" type="button" hidden>↻ 인트로 다시 보기</button></section>
 <section class="work" id="work" aria-label="북두칠성을 따라 만나는 프로젝트"></section>
 <section class="about reveal" id="about"><div><span class="eyebrow">THE MIND BEHIND THE WORK</span><h2>Curiosity is<br>my starting point.</h2></div><div><h3>안녕하세요, 박민영입니다.</h3><p>익숙함에 질문하고, 새로운 가능성을 연결하는 UX/UI 디자이너입니다.</p><p>병원 영양사, 매장 매니저, 퍼포먼스 마케터의 경험을 거쳐 데이터 분석과 UX/UI를 공부했습니다. 사람을 관찰하는 눈, 데이터로 판단하는 습관, 사용자에게 설명하는 경험을 디자인으로 연결합니다.</p><div class="values"><span class="pill">사람을 관찰하는 눈</span><span class="pill">데이터로 판단하는 습관</span><span class="pill">사용자에게 설명하는 일</span></div></div></section>
 <section class="lab" id="lab"><div><span class="eyebrow">LAB / UNCONNECTED SPARKS</span><p>아직 별자리가 되지 않은 작은 실험들.</p></div><span class="pill">개인 작업 업데이트 예정</span></section>
@@ -32,6 +33,8 @@
 <script src="js/theme.js"></script>
 <script src="js/slides.js"></script>
 <script src="js/starfield.js"></script>
+<script src="js/cover-sky.js"></script>
+<script src="js/cover.js"></script>
 <script src="js/hero.js"></script>
 <script src="js/polaris.js"></script>
 <script src="js/profile.js"></script>

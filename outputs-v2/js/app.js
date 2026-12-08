@@ -4,7 +4,6 @@
   document.body.classList.add(`view-${PF.view}`, PF.reduced ? 'reduced' : 'motion');
   PF.starfield();
   PF.hero();
-  PF.linkNorthStar();
   PF.current = PF[PF.view](document.querySelector('#work'));
   const flying = PF.view === 'flight';
   /* B안에는 북극성 정거장이 없으므로 프로필은 About 섹션으로 보낸다 */

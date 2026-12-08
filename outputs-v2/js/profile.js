@@ -45,20 +45,3 @@ PF.createProfile = () => {
   slide.append(copy, visual);
   return slide;
 };
-
-/* 표지의 북극성도 누를 수 있게 만든다 */
-PF.linkNorthStar = () => {
-  const svg = document.querySelector('.constellation');
-  const NS = 'http://www.w3.org/2000/svg';
-  const link = document.createElementNS(NS, 'a');
-  link.setAttribute('href', '#profile');
-  link.setAttribute('class', 'north-link');
-  link.setAttribute('aria-label', '북극성: 프로필로 이동');
-  const hit = document.createElementNS(NS, 'circle');
-  Object.entries({ cx: 500, cy: 40, r: 30, fill: 'transparent' }).forEach(([k, v]) => hit.setAttribute(k, v));
-  const hint = document.createElementNS(NS, 'text');
-  Object.entries({ x: 518, y: 45, class: 'north-label' }).forEach(([k, v]) => hint.setAttribute(k, v));
-  hint.textContent = 'ABOUT ME';
-  link.append(hit, ...svg.querySelectorAll('.north-star, .north-cross, .north-label'), hint);
-  svg.append(link);
-};
