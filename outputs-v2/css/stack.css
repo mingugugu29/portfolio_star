@@ -1,0 +1,9 @@
+/* B안: 카드 겹쳐 쌓기 */
+.view-stack .stack-intro{height:62svh;display:flex;flex-direction:column;justify-content:center;padding:60px 8% 0}
+.view-stack .slide{position:sticky;top:0;margin-bottom:45svh;transform-origin:50% 0;border-radius:30px 30px 0 0;border-top:1px solid color-mix(in srgb,var(--accent) 45%,transparent);box-shadow:0 -30px 80px #02040acc;
+ background:radial-gradient(ellipse at 88% 12%,color-mix(in srgb,var(--color) 34%,transparent),transparent 60%),linear-gradient(155deg,color-mix(in srgb,var(--shade) 48%,#0a0f1c),#090d19 68%)}
+.view-stack .slide:last-child{margin-bottom:0}
+.view-stack .slide:after{content:'';position:absolute;inset:0;background:#03050c;opacity:var(--dim,0);pointer-events:none;z-index:5}
+.slide-word{display:none}
+.view-stack .slide-word{display:block;position:absolute;left:0;top:64px;white-space:nowrap;font:italic clamp(70px,13vw,200px)/1 Georgia,serif;color:var(--accent);opacity:.07;translate:var(--drift,0) 0;pointer-events:none}
+@media(max-width:760px){.view-stack .stack-intro{height:46svh}.view-stack .slide{border-radius:22px 22px 0 0}}

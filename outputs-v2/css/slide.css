@@ -1,0 +1,68 @@
+/* 프로젝트 요약 슬라이드(화면 전체) + 오른쪽 별 내비게이션. A·B 공통 */
+.slide{position:relative;height:100svh;min-height:560px;display:grid;grid-template-columns:minmax(0,46%) minmax(0,54%);align-items:center;padding:84px 6% 60px;overflow:hidden}
+.slide-copy{position:relative;z-index:2;max-width:560px}
+.slide-index{display:flex;align-items:center;gap:14px;color:var(--accent);font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+.slide-index b{font:italic 400 clamp(30px,3.4vw,46px)/1 Georgia,serif;letter-spacing:0}
+.slide h3{font:400 clamp(40px,min(5.6vw,10vh),92px)/1.08 Georgia,'Malgun Gothic',serif;letter-spacing:-.045em;margin:2.2vh 0 1.2vh}
+.slide h3.long{font-size:clamp(34px,min(4.2vw,8vh),68px)}
+.slide h4{font-size:clamp(18px,1.7vw,25px);font-weight:400;line-height:1.55;color:#dbe6f8;margin:0 0 1.2vh}
+.slide-role{font-size:12px;color:var(--accent);margin:0 0 2.6vh;opacity:.85}
+.slide-facts{margin:0;border-top:1px solid #ffffff1f}
+.slide-facts>div{display:grid;grid-template-columns:74px 1fr;gap:14px;padding:1.5vh 0;border-bottom:1px solid #ffffff14}
+.slide-facts dt{font-size:12px;color:var(--accent)}
+.slide-facts dd{margin:0;font-size:14px;line-height:1.7;color:#cbd7e9}
+.slide-result{margin:2.4vh 0 0;padding-left:14px;border-left:2px solid var(--accent);font-size:16px;color:#f0f6ff}
+.slide-actions{display:flex;align-items:center;gap:22px;margin-top:3vh;flex-wrap:wrap}
+.more-btn{position:relative;overflow:hidden;border:0;border-radius:40px;padding:12px 24px;background:var(--accent);color:#0a0f1c;font-weight:700;font-size:14px;transition:transform .3s,box-shadow .3s}
+.more-btn:hover{transform:translateY(-3px);box-shadow:0 12px 34px color-mix(in srgb,var(--accent) 45%,transparent)}
+.more-btn:after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#ffffffb0 50%,transparent 65%);translate:-110% 0}
+.motion .more-btn:after{animation:sheen 3.6s ease-in-out infinite}
+.slide-flow{display:flex;gap:9px;font-size:12px;color:#93a7c6}
+.slide-flow span:not(:last-child):after{content:'→';margin-left:9px;color:var(--accent)}
+
+.slide-visual{position:relative;height:100%;min-width:0;cursor:pointer;perspective:1200px}
+.slide-glow{position:absolute;left:50%;top:50%;width:min(52vw,86vh);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--color) 62%,transparent),color-mix(in srgb,var(--shade) 28%,transparent) 42%,transparent 69%)}
+.slide-ring{position:absolute;left:50%;top:50%;width:min(40vw,70vh);aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:1px dashed color-mix(in srgb,var(--accent) 40%,transparent)}
+.slide-ring:after{content:'';position:absolute;top:12%;left:14%;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 18px 4px var(--accent)}
+.slide-caption{position:absolute;left:0;right:0;bottom:1vh;text-align:center;font:italic clamp(18px,2.2vw,32px) Georgia,serif;color:#fff;opacity:.75;z-index:4}
+.phones{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg));transition:transform .35s ease-out}
+.device{position:absolute;top:50%;left:50%;height:min(68vh,40vw);aspect-ratio:9/19.5;padding:5px;border-radius:30px;background:linear-gradient(105deg,#c9d0da,#4c525a 18%,#161b24 80%,#a9afbb);box-shadow:0 30px 70px #02040ab0}
+.device img{display:block;width:100%;height:100%;object-fit:contain;background:#fff;border-radius:25px}
+.device.front{z-index:3;transform:translate(-72%,-52%) rotate(-7deg) translateZ(50px)}
+.device.back{z-index:2;transform:translate(-8%,-46%) rotate(8deg) scale(.9)}
+
+/* 등장: .is-active가 붙으면 순서대로 나타난다 */
+.motion .anim{opacity:0;translate:0 46px;filter:blur(7px);transition:opacity .45s,translate .6s cubic-bezier(.2,.8,.2,1),filter .45s}
+.motion .is-active .anim{opacity:1;translate:0 0;filter:none;transition-duration:.8s,1s,.8s;transition-delay:calc(var(--i)*85ms)}
+.motion .device{opacity:0;translate:0 55vh;rotate:18deg;transition:opacity .5s,translate .8s cubic-bezier(.2,.9,.25,1),rotate .8s}
+.motion .device.back{rotate:-22deg}
+.motion .is-active .device{opacity:1;translate:0 0;rotate:0deg;transition-duration:.7s,1.25s,1.25s;transition-delay:.2s}
+.motion .is-active .device.back{transition-delay:.36s}
+.motion .slide-glow,.motion .slide-ring{scale:.2;opacity:0;transition:scale 1.3s cubic-bezier(.2,.8,.2,1),opacity .8s}
+.motion .is-active .slide-glow,.motion .is-active .slide-ring{scale:1;opacity:1}
+.motion .is-active .device img{animation:float 5s ease-in-out infinite}
+.motion .is-active .device.back img{animation-delay:-2.5s}
+.motion .is-active .slide-ring{animation:spin 26s linear infinite}
+@keyframes float{50%{translate:0 -9px}}
+@keyframes sheen{0%,55%{translate:-110% 0}90%,100%{translate:110% 0}}
+
+.dots{position:fixed;right:18px;top:50%;translate:0 -50%;z-index:9;display:flex;flex-direction:column;gap:6px;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+.dots.show{opacity:1;visibility:visible}
+.dots button{display:flex;align-items:center;justify-content:flex-end;gap:10px;background:none;border:0;color:#cfdcf2;padding:7px 2px;font-size:12px}
+.dots button span{opacity:0;translate:8px 0;transition:.25s;text-shadow:0 1px 8px #000}
+.dots button:hover span,.dots button:focus-visible span{opacity:1;translate:0 0}
+.dots button i{width:7px;height:7px;border-radius:50%;background:#ffffff55;transition:.35s}
+.dots button[aria-current="true"] i{background:#fff;box-shadow:0 0 14px 3px #aecbff;scale:1.5}
+
+@media(max-height:720px) and (min-width:761px){
+ .slide{padding-top:72px;padding-bottom:36px}.slide h4{font-size:17px}.slide-facts dd{font-size:13px;line-height:1.55}.slide-facts>div{padding:8px 0}.slide-role{margin-bottom:10px}.slide-result{margin-top:12px;font-size:14px}.slide-actions{margin-top:14px}
+}
+@media(max-width:760px){
+ .slide{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;padding:62px 7% 58px;min-height:600px}
+ .slide-visual{order:-1}.slide-caption,.slide-facts,.slide-flow{display:none}
+ .slide-glow{width:100vw}.slide-ring{width:74vw}
+ .device{height:94%;max-height:360px;border-radius:21px;padding:3px}.device img{border-radius:18px}
+ .slide h3,.slide h3.long{font-size:34px;margin:8px 0 4px}.slide h4{font-size:16px}.slide-index b{font-size:28px}.slide-index{font-size:9px}
+ .slide-role{margin-bottom:10px;font-size:11px}.slide-result{margin-top:4px;font-size:14px}.slide-actions{margin-top:14px}
+ .dots{right:5px}.dots button span{display:none}
+}

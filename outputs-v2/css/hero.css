@@ -1,0 +1,45 @@
+/* 표지: 원본 구도 유지 + 등장 모션 */
+.hero{min-height:100svh;position:relative;display:flex;align-items:center;overflow:hidden;padding:130px 9% 100px;background:radial-gradient(ellipse at 70% 45%,#1c2d4c66,transparent 45%)}
+.hero-copy{position:relative;z-index:2;width:58%}
+h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(64px,7.8vw,128px);line-height:1.02;font-weight:400;letter-spacing:-.055em;margin:28px 0}
+h1 em{font-weight:400;color:#a9c0e4}
+.hero-copy>p{max-width:400px;line-height:1.9;margin:30px 0}
+.text-link{display:inline-block;border-bottom:1px solid #7185a4;padding:9px 0;font-size:14px}
+.constellation{position:absolute;width:51%;height:65%;right:0;top:16%;overflow:visible;translate:var(--px,0) var(--py,0)}
+.path{fill:none;stroke:#a9c2e6;stroke-width:1.2;stroke-dasharray:650;stroke-dashoffset:0}
+.star{fill:#fff;filter:drop-shadow(0 0 9px #9bbfff);transform-box:fill-box;transform-origin:center}
+.star-link .star{transition:scale .35s,fill .35s}
+.star-link:hover .star,.star-link:focus-visible .star{scale:2;fill:#d1e4ff}
+.star-label{fill:#adbed7;font:12px sans-serif;letter-spacing:1px}
+.north-guide{fill:none;stroke:#c7b885;stroke-width:1;stroke-dasharray:3 7;opacity:.38}
+.north-star{fill:#f1dfaa;filter:drop-shadow(0 0 10px #f1dfaa)}
+.north-cross{fill:none;stroke:#f1dfaa;stroke-width:.6;opacity:.6;transform-box:fill-box;transform-origin:center}
+.north-label{fill:#d0bd87;font:11px sans-serif;letter-spacing:1.7px}
+.constellation-name{fill:#a9bfdf;font:italic 25px Georgia,serif}
+.constellation-note{fill:#7f96b8;font:12px 'Malgun Gothic',sans-serif}
+.hero-bottom{position:absolute;bottom:35px;left:5%;right:5%;display:flex;justify-content:center;gap:30px;font-size:11px;letter-spacing:.16em;color:#8090a8}
+
+.motion .hero-copy>*{animation:rise 1s cubic-bezier(.2,.8,.2,1) backwards}
+.motion .hero-copy>h1{animation-delay:.15s}
+.motion .hero-copy>p{animation-delay:.35s}
+.motion .hero-copy>a{animation-delay:.5s}
+.motion .path{animation:draw 2.8s .4s cubic-bezier(.45,0,.2,1) backwards}
+.motion .constellation .star{animation:pop .7s backwards,twinkle 3s 3s ease-in-out infinite}
+.motion .north-cross{animation:spin 14s linear infinite}
+.motion .north-guide{animation:march 3s linear infinite}
+.motion .hero-bottom span:first-child{animation:bob 1.8s ease-in-out infinite}
+
+@keyframes rise{from{opacity:0;translate:0 45px;filter:blur(8px)}}
+@keyframes draw{from{stroke-dashoffset:650}}
+@keyframes pop{from{scale:0;opacity:0}60%{scale:2.2}}
+@keyframes twinkle{50%{opacity:.55}}
+@keyframes spin{to{rotate:1turn}}
+@keyframes march{to{stroke-dashoffset:-40}}
+@keyframes bob{50%{translate:0 7px}}
+
+@media(max-width:760px){
+ .hero{padding:130px 7% 250px;min-height:max(820px,100svh);align-items:flex-start}
+ .hero-copy{width:100%}.hero h1{font-size:70px}.hero-copy>p{max-width:290px;font-size:14px}
+ .constellation{width:95%;height:42%;top:auto;bottom:60px;right:-5%;opacity:.8}
+ .hero-bottom{bottom:62px}.hero-bottom span:last-child{display:none}
+}
