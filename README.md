@@ -1,5 +1,7 @@
 # One guiding star. Infinite discoveries.
 
+**▶ 포트폴리오 보기: https://mingugugu29.github.io/portfolio_star/**
+
 박민영의 UX/UI 포트폴리오입니다. 북극성을 중심으로 프로젝트를 별자리처럼 이어, 하나씩 따라가며 볼 수 있게 만들었습니다.
 
 ## 화면 구성
