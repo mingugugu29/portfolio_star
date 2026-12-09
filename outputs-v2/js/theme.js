@@ -2,7 +2,7 @@
 window.PF = window.PF || {};
 PF.order = ['woori', 'olive', 'bodylog', 'gurumi', 'nuvi'];
 PF.theme = {
-  woori:   { color: '#9c87ce', shade: '#635086', accent: '#d9c6ff', caption: 'Together, remembered.', front: 0, back: 1 },
+  woori:   { color: '#d3a42b', shade: '#795d18', accent: '#ffe69c', caption: 'Together, remembered.', front: 0, back: 1 },
   olive:   { color: '#b5cd55', shade: '#50652d', accent: '#d5ef84', caption: 'Another way, today.',   front: 0, back: 1 },
   bodylog: { color: '#57a89e', shade: '#285f65', accent: '#9fe1d6', caption: 'Listen to your body.',  front: 0, back: 1 },
   gurumi:  { color: '#d79992', shade: '#754758', accent: '#ffccbc', caption: 'A route made together.', front: 0, back: 2 },

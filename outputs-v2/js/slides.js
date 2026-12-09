@@ -44,9 +44,13 @@ PF.createSlide = (key, index) => {
   [['back', t.back], ['front', t.front]].forEach(([side, at]) => {
     const [file, alt] = p.images[at];
     const device = el('div', `device ${side}`);
+    const [width, height] = p.imageSizes[file];
+    device.style.aspectRatio = `${width} / ${height}`;
     const image = el('img');
     image.src = `assets/${file}`;
     image.alt = alt;
+    image.width = width;
+    image.height = height;
     device.append(image);
     phones.append(device);
   });

@@ -5,6 +5,20 @@
   PF.starfield();
   PF.hero();
   PF.current = PF[PF.view](document.querySelector('#work'));
+  const list = document.querySelector('.project-list');
+  order.forEach((key, index) => {
+    const project = PF.projects[key];
+    const card = el('article', 'project-card');
+    PF.paint(card, key);
+    const summary = el('div');
+    summary.append(el('span', 'eyebrow', `0${index + 1} · ${project.role}`), el('h3', '', project.title), el('p', '', project.desc));
+    const button = el('button', 'more-btn', '전체 내용 보기 →');
+    button.type = 'button';
+    button.setAttribute('aria-label', `${project.title} 전체 내용 보기`);
+    button.addEventListener('click', () => PF.openDetail(key, null));
+    card.append(summary, button);
+    list.append(card);
+  });
   const flying = PF.view === 'flight';
   /* B안에는 북극성 정거장이 없으므로 프로필은 About 섹션으로 보낸다 */
   const goTo = key => {

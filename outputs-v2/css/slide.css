@@ -20,16 +20,16 @@
 .slide-flow{display:flex;gap:9px;font-size:12px;color:#93a7c6}
 .slide-flow span:not(:last-child):after{content:'→';margin-left:9px;color:var(--accent)}
 
-.slide-visual{position:relative;height:100%;min-width:0;cursor:pointer;perspective:1200px}
+.slide-visual{position:relative;height:100%;min-width:0;cursor:pointer;perspective:1200px;container-type:size}
 .slide-glow{position:absolute;left:50%;top:50%;width:min(52vw,86vh);aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--color) 62%,transparent),color-mix(in srgb,var(--shade) 28%,transparent) 42%,transparent 69%)}
 .slide-ring{position:absolute;left:50%;top:50%;width:min(40vw,70vh);aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:1px dashed color-mix(in srgb,var(--accent) 40%,transparent)}
 .slide-ring:after{content:'';position:absolute;top:12%;left:14%;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 18px 4px var(--accent)}
 .slide-caption{position:absolute;left:0;right:0;bottom:1vh;text-align:center;font:italic clamp(18px,2.2vw,32px) Georgia,serif;color:#fff;opacity:.75;z-index:4}
 .phones{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg));transition:transform .35s ease-out}
-.device{position:absolute;top:50%;left:50%;height:min(68vh,40vw);aspect-ratio:9/19.5;padding:5px;border-radius:30px;background:linear-gradient(105deg,#c9d0da,#4c525a 18%,#161b24 80%,#a9afbb);box-shadow:0 30px 70px #02040ab0}
-.device img{display:block;width:100%;height:100%;object-fit:contain;background:#fff;border-radius:25px}
-.device.front{z-index:3;transform:translate(-72%,-52%) rotate(-7deg) translateZ(50px)}
-.device.back{z-index:2;transform:translate(-8%,-46%) rotate(8deg) scale(.9)}
+.device{position:absolute;top:47%;width:min(40cqw,30cqh,26vh);height:auto;aspect-ratio:9/19.5;filter:drop-shadow(0 18px 24px #02040a80)}
+.device img{display:block;width:100%;height:100%;object-fit:contain}
+.device.front{left:27%;z-index:3;transform:translate(-50%,-50%) rotate(-3deg)}
+.device.back{left:73%;z-index:2;transform:translate(-50%,-50%) rotate(3deg)}
 
 /* 등장: .is-active가 붙으면 순서대로 나타난다 */
 .motion .anim{opacity:0;translate:0 46px;filter:blur(7px);transition:opacity .45s,translate .6s cubic-bezier(.2,.8,.2,1),filter .45s}
@@ -40,8 +40,7 @@
 .motion .is-active .device.back{transition-delay:.36s}
 .motion .slide-glow,.motion .slide-ring{scale:.2;opacity:0;transition:scale 1.3s cubic-bezier(.2,.8,.2,1),opacity .8s}
 .motion .is-active .slide-glow,.motion .is-active .slide-ring{scale:1;opacity:1}
-.motion .is-active .device img{animation:float 5s ease-in-out infinite}
-.motion .is-active .device.back img{animation-delay:-2.5s}
+.motion .is-active .phones{animation:float 5s ease-in-out infinite}
 .motion .is-active .slide-ring{animation:spin 26s linear infinite}
 @keyframes float{50%{translate:0 -9px}}
 @keyframes spin{to{rotate:1turn}}
@@ -62,7 +61,7 @@
  .slide{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;padding:62px 7% 58px;min-height:600px}
  .slide-visual{order:-1}.slide-caption,.slide-facts,.slide-flow{display:none}
  .slide-glow{width:100vw}.slide-ring{width:74vw}
- .device{height:94%;max-height:360px;border-radius:21px;padding:3px}.device img{border-radius:18px}
+ .device{width:min(39cqw,30cqh)}
  .slide h3,.slide h3.long{font-size:34px;margin:8px 0 4px}.slide h4{font-size:16px}.slide-index b{font-size:28px}.slide-index{font-size:9px}
  .slide-role{margin-bottom:10px;font-size:11px}.slide-result{margin-top:4px;font-size:14px}.slide-actions{margin-top:14px}
  .dots{right:5px}.dots button span{display:none}
