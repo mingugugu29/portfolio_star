@@ -67,7 +67,7 @@
 
     const foot = el('div', 'detail-foot');
     const links = el('div', 'detail-links');
-    [[p.source, 'Figma 프로젝트 원본'], ...(p.demo ? [[p.demo, '구르미 웹앱 열기']] : [])].forEach(([url, label]) => {
+    p.links.forEach(([url, label]) => {
       const link = el('a', '', label);
       link.href = url;
       link.target = '_blank';
@@ -87,7 +87,7 @@
       PF.current.goTo(nextKey);
       if (!PF.reduced) dialog.animate([{ opacity: 0 }, { opacity: 1 }], 450);
     });
-    foot.append(links, el('small', '', 'Figma 포트폴리오 기재 내용 기준 · 원자료 및 배포 상태를 별도로 재검증한 결과는 아닙니다.'), next);
+    foot.append(links, el('small', '', '포트폴리오 장표(2026.12.09) 기준 요약입니다. 수치의 측정 조건과 한계는 본문에 함께 적었습니다.'), next);
 
     dialog.replaceChildren(close, hero, keys, gallery, sections, foot);
     dialog.scrollTop = 0;
