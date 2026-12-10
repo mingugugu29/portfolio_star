@@ -33,3 +33,15 @@
  .polaris-star{width:min(78vw,36vh)}.polaris-orbit{width:min(60vw,24vh)}.satellite span{display:none}
 }
 .reduced .polaris-visual{min-height:60vh}
+
+/* 12-10: 프로필 아래로 더 있다는 스크롤 안내 (장식, 클릭 막지 않음) */
+.scroll-cue{position:absolute;z-index:3;left:50%;bottom:18px;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;font-size:11px;letter-spacing:.32em;padding-left:.32em;color:#e8dfc0;opacity:0;transition:opacity .8s}
+.is-active .scroll-cue,.reduced .scroll-cue{opacity:.85;transition-delay:1.2s}
+.scroll-cue i{position:relative;width:1px;height:44px;overflow:hidden;background:#f1dfaa33}
+.scroll-cue i:after{content:'';position:absolute;left:0;top:-40%;width:1px;height:40%;background:linear-gradient(transparent,#f1dfaa)}
+.is-active .scroll-cue i:after{animation:cue-flow 2.2s ease-in-out infinite}
+@keyframes cue-flow{to{top:100%}}
+@media (prefers-reduced-motion:reduce){.scroll-cue i:after,.is-active .scroll-cue i:after{animation:none;top:30%}}
+@media (max-height:640px){.scroll-cue{display:none}}
+/* 모바일: 가운데 아래는 Contact me 버튼과 붙어서 오른쪽 아래로 */
+@media (max-width:760px){.scroll-cue{left:auto;right:24px;translate:none;bottom:14px;font-size:10px}.scroll-cue i{height:32px}}

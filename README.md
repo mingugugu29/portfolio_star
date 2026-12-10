@@ -1,4 +1,4 @@
-# 나의 시선이 누군가에게 또 하나의 가능성이 되기를
+# 나의 시선이 또 하나의 가능성이 되기를
 
 *One guiding star. Infinite discoveries.*
 

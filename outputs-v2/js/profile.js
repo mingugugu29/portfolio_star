@@ -23,7 +23,7 @@ PF.createProfile = () => {
   const values = add(el('div', 'values'));
   about.querySelectorAll('.pill').forEach(pill => values.append(el('span', 'pill', pill.textContent)));
   const actions = add(el('div', 'slide-actions'));
-  const contact = el('a', 'more-btn', '연락하기');
+  const contact = el('a', 'more-btn', 'Contact me');
   contact.href = '#contact';
   actions.append(contact);
 
@@ -42,6 +42,11 @@ PF.createProfile = () => {
   const star = PF.drawPolaris();
   visual.append(el('div', 'slide-glow'), orbit, star);
 
-  slide.append(copy, visual);
+  /* 마지막 정거장에서 끝난 것처럼 보이지 않게, 아래로 더 있다는 표시 (장식) */
+  const cue = el('div', 'scroll-cue');
+  cue.setAttribute('aria-hidden', 'true');
+  cue.append(el('span', '', 'SCROLL'), el('i'));
+
+  slide.append(copy, visual, cue);
   return slide;
 };
