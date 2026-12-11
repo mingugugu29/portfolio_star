@@ -17,9 +17,7 @@ PF.flight = work => {
   const burst2 = make('circle', 'burst late', { r: 90 });
   const guide = make('circle', 'guide', { r: 5 });
   const north = make('path', 'north-guide');
-  /* 카시오페이아 가운데 별에서 북극성으로 이어지는 점선 (실제 하늘에서도 북극성을 찾는 길잡이) */
-  const north2 = make('path', 'north-guide');
-  map.append(route, north, north2, trail, burst, burst2);
+  map.append(route, north, trail, burst, burst2);
 
   /* 비행 경로: 북두칠성(메인) → 카시오페이아(케이스 스터디) → 작은곰(준비 중, 지나가기만) → 자루 끝 북극성(프로필) */
   const path = [...stars, ...cassiopeia, ...littleDipper, PF.polaris];
@@ -31,7 +29,7 @@ PF.flight = work => {
     [...stars, stars[3]],
     cassiopeia,
     [ld[0], ld[1], ld[2], ld[3], ld[0]],
-    [ld[3], ld[4], ld[5], PF.polaris],
+    [ld[3], ld[4], ld[5]],
   ];
   const nodes = path.slice(0, -1).map((point, i) => {
     const dot = make('circle', 'node', { r: ldStart <= i ? 3 : 4 });
@@ -48,8 +46,8 @@ PF.flight = work => {
   const groupNames = [
     [stars, '북두칠성 · 메인 프로젝트', 100],
     [cassiopeia, '카시오페이아 · 케이스 스터디', -46],
-    /* 작은곰 이름은 국자 왼쪽 (아래는 북두칠성 메그레즈, 위는 북극성 이름이라 자리가 없다) */
-    [ld.slice(0, 4), '작은곰 · 마케터 시절 (준비 중)', 0, 'end'],
+    /* 작은곰 이름은 국자 아래 가운데 (위에 두면 좁은 화면에서 '챗봇 3종'과 겹친다) */
+    [ld.slice(0, 4), '작은곰 · 마케터 시절 (준비 중)', 50],
   ].map(([points, text, dy, anchor]) => {
     const label = make('text', 'group-label');
     /* 오른쪽 끝 별자리는 화면 밖으로 잘리지 않게 오른쪽 끝에 맞춘다 */
@@ -128,10 +126,10 @@ PF.flight = work => {
   /* 카메라: [월드 x, 월드 y, 화면 x, 화면 y, 배율] */
   const overview = () => {
     const narrow = width <= 760;
-    /* 지도 높이: 별 범위(y -275~310, 585) + 위 별자리 이름 약 40px + 아래 별자리 이름 약 64px.
+    /* 지도 높이: 별 범위(y -140~310, 450) + 위 별자리 이름 약 40px + 아래 별자리 이름 약 64px.
        빈 자리 가운데에 둔다 (12-11 여러 창 크기에서 위아래 여백을 재서 맞춤) */
-    const place = (x, top, bottom, k) => [370, 20, x, (top + bottom) / 2, k];
-    const fitH = (top, bottom) => (bottom - top - 104) / 585;
+    const place = (x, top, bottom, k) => [405, 85, x, (top + bottom) / 2, k];
+    const fitH = (top, bottom) => (bottom - top - 104) / 450;
     /* 넓은 화면: 소개 글 오른쪽 빈 자리에 지도 전체를 맞춰 글과 겹치지 않게 */
     if (!narrow) {
       const left = intro.offsetLeft + intro.offsetWidth + 40, right = width - 30, top = 80, bottom = height - 20;
@@ -140,14 +138,15 @@ PF.flight = work => {
     } else {
       /* 좁은 화면: 소개 글 아래 빈 자리에 지도를 맞춘다 */
       const top = intro.offsetTop + intro.offsetHeight + 10, bottom = height - 16;
-      const fit = Math.min((width - 50) / 660, fitH(top, bottom));
-      if (fit >= 0.35) return place(width / 2, top, bottom, fit);
+      /* 왼쪽 카시오페이아 첫 별 이름(올리브영 오늘드림)이 별 왼쪽에 붙어서, 지도를 조금 오른쪽으로 */
+      const fit = Math.min((width - 80) / 660, fitH(top, bottom));
+      if (fit >= 0.35) return place(width / 2 + 20, top, bottom, fit);
     }
     /* 옆이나 아래 빈 자리가 모자라면: 화면 전체(머리글 아래)에 맞춘다 */
     const top = 80, bottom = height - 20;
-    /* 가로: 별 범위 x 95~642(가운데 370 기준 왼쪽 275, 오른쪽 272) + 왼쪽 여백 40px, 오른쪽 별 이름 약 100px */
-    const k = Math.min(width / (narrow ? 680 : 760) * (narrow ? 0.95 : 0.9), fitH(top, bottom), (width - 140) / 547);
-    const x = clamp(width * (narrow ? 0.5 : 0.64), 40 + 275 * k, width - 100 - 272 * k);
+    /* 가로: 별 범위 x 95~715(가운데 405 기준 양쪽 310) + 왼쪽 여백 40px, 오른쪽 별 이름 약 100px */
+    const k = Math.min(width / (narrow ? 680 : 760) * (narrow ? 0.95 : 0.9), fitH(top, bottom), (width - 140) / 620);
+    const x = clamp(width * (narrow ? 0.5 : 0.64), 40 + 310 * k, width - 100 - 310 * k);
     return place(x, top, bottom, k);
   };
   const parked = i => {
@@ -201,9 +200,6 @@ PF.flight = work => {
     const line = points => points.map((p, i) => `${i ? 'L' : 'M'}${screen(p).join(' ')}`).join(' ');
     route.setAttribute('d', figures.map(line).join(' '));
     north.setAttribute('d', line([stars[5], PF.polaris])); /* 메라크 → 두베 → 북극성 */
-    /* 별 이름 글자를 가로지르지 않게 조금 아래에서 시작 */
-    const [c2, p0] = [cassiopeia[2], PF.polaris];
-    north2.setAttribute('d', line([[c2[0] + (p0[0] - c2[0]) * 0.2, c2[1] + (p0[1] - c2[1]) * 0.2], p0]));
     const [nx, ny] = screen(PF.polaris);
     const home = index === total - 1;
     polarisDot.setAttribute('cx', nx);
@@ -213,7 +209,8 @@ PF.flight = work => {
     polarisLabel.setAttribute('y', ny - 18);
     polarisLabel.style.opacity = index >= 0 && t > 0.3 ? 0 : 1;
     /* 좁은 화면에서는 지도 선이 소개글을 가로지르지 않게 흐리게 */
-    map.style.opacity = home && t > 0.34 && width <= 760 ? 0.22 : 1;
+    /* 북극성(프로필)에 도착하면 지도 선이 프로필 위에 겹쳐 복잡해 보이지 않게 흐리게 (12-11: 넓은 화면도) */
+    map.style.opacity = home && t > 0.34 ? (width <= 760 ? 0.22 : 0.3) : 1;
     const passed = path.filter((_, i) => lengths[i] < light);
     trail.setAttribute('d', light > 1 ? line([...passed, pointAt(light)]) : '');
     const [gx, gy] = screen(pointAt(light));

@@ -32,9 +32,23 @@ header nav{display:flex;gap:28px;font-size:14px}header nav a{color:#b3bdce}heade
 .project-list{margin-top:36px}
 .project-group{margin:44px 0 4px;font-size:13px;font-weight:600;letter-spacing:.12em;color:#c9b98a}
 .project-group:first-child{margin-top:0}
-.project-card{display:flex;align-items:center;justify-content:space-between;gap:32px;padding:28px 0;border-top:1px solid var(--line)}
+.project-card{display:flex;align-items:center;gap:36px;padding:26px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+/* 점성술(타로) 카드: 어두운 남색 바탕 + 금색 이중 테두리, 위 번호 · 가운데 별(프로젝트 색) · 아래 별자리 라틴어 이름 */
+.tarot{position:relative;flex:none;width:104px;aspect-ratio:2/3;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 6px 12px;
+  background:radial-gradient(110% 70% at 50% 48%,color-mix(in srgb,var(--accent) 16%,#0d1428) 0%,#090d1a 72%);
+  border:1px solid #c9b98a8c;box-shadow:inset 0 0 0 5px #090d1a,inset 0 0 0 6px #c9b98a59;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.tarot:before,.tarot:after{content:'✧';position:absolute;font-size:9px;color:#c9b98a99;left:50%;translate:-50% 0}
+.tarot:before{top:36%}.tarot:after{bottom:30%}
+.tarot-num{font:400 19px/1 Georgia,'Times New Roman',serif;color:#ecdfb8;letter-spacing:.04em}
+.tarot-star{font-size:30px;line-height:1;color:var(--accent);text-shadow:0 0 16px color-mix(in srgb,var(--accent) 70%,transparent)}
+.tarot-name{font-size:8px;letter-spacing:.18em;color:#c9b98a;white-space:nowrap}
+.project-summary{min-width:0}
+.project-more{display:inline-block;margin-top:12px;font-size:13px;letter-spacing:.04em;color:#c9b98a}
+.project-card:hover .tarot,.project-card:focus-visible .tarot{transform:translateY(-5px) rotate(-2deg);box-shadow:inset 0 0 0 5px #090d1a,inset 0 0 0 6px #c9b98a99,0 14px 32px -10px #c9b98a66}
+.project-card:hover .project-more,.project-card:focus-visible .project-more{text-decoration:underline;text-underline-offset:4px}
+.project-card:focus-visible{outline:2px solid #c9b98a;outline-offset:6px;border-radius:4px}
 .project-card h3{font-size:24px;margin:8px 0}.project-card p{max-width:720px;margin:0;font-size:14px}
-.project-card .more-btn{flex-shrink:0}
+
 .email-actions{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:16px}
 .email-actions a{font-size:clamp(18px,2.4vw,28px);text-decoration:underline dashed 1px #b3d0ffaa;text-decoration-skip-ink:auto;text-underline-offset:max(10px,.42em);overflow-wrap:anywhere;transition:text-decoration-color .2s}
 .email-actions a:hover{text-decoration-color:#e3edff}
@@ -60,7 +74,7 @@ footer{padding:25px 5% 90px;border-top:1px solid var(--line);display:flex;justif
  header{padding:15px 6%}header nav{gap:16px;font-size:12px}.eyebrow{font-size:10px}
  .about{grid-template-columns:1fr;gap:20px;padding:80px 7%}.about h2{font-size:44px}
  .lab{margin:0 7% 40px;display:block}.contact{padding:55px 7% 70px}
- .project-index{padding:60px 7%}.project-card{align-items:flex-start;flex-direction:column;gap:18px}.project-card .eyebrow{letter-spacing:.08em}
+ .project-index{padding:60px 7%}.project-card{align-items:flex-start;gap:18px}.tarot{width:74px;padding:10px 4px 9px}.tarot-num{font-size:15px}.tarot-star{font-size:22px}.tarot-name{font-size:6.5px;letter-spacing:.1em}.tarot:before,.tarot:after{display:none}.project-card .eyebrow{letter-spacing:.08em}
  .view-switch{left:10px;bottom:10px;font-size:11px}
 }
 /* 12-09: 랩 목록 · 연락 링크 */

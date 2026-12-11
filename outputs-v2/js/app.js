@@ -11,15 +11,18 @@
     const group = PF.groupOf(key);
     if (group.items[0] === key) list.append(el('h3', 'project-group', `${group.name} · ${group.label}`));
     const project = PF.projects[key];
-    const card = el('article', 'project-card');
+    /* 색 알약 버튼 대신, 줄 앞에 점성술 카드 한 장. 줄 전체를 누르면 상세 창 */
+    const card = el('a', 'project-card');
+    card.href = `#detail-${key}`;
+    card.setAttribute('aria-label', `${PF.numberOf(key)} ${project.title} 전체 내용 보기`);
     PF.paint(card, key);
-    const summary = el('div');
-    summary.append(el('span', 'eyebrow', `${PF.numberOf(key)} · ${project.role}`), el('h3', '', project.title), el('p', '', project.desc));
-    const button = el('button', 'more-btn', '전체 내용 보기 →');
-    button.type = 'button';
-    button.setAttribute('aria-label', `${project.title} 전체 내용 보기`);
-    button.addEventListener('click', () => PF.openDetail(key, null));
-    card.append(summary, button);
+    const tarot = el('div', 'tarot');
+    tarot.setAttribute('aria-hidden', 'true');
+    tarot.append(el('span', 'tarot-num', PF.numberOf(key)), el('span', 'tarot-star', '✦'), el('span', 'tarot-name', group.key === 'dipper' ? 'URSA MAJOR' : 'CASSIOPEIA'));
+    const summary = el('div', 'project-summary');
+    summary.append(el('span', 'eyebrow', project.role), el('h3', '', project.title), el('p', '', project.desc), el('span', 'project-more', '전체 내용 보기 →'));
+    card.addEventListener('click', event => { event.preventDefault(); PF.openDetail(key, null); });
+    card.append(tarot, summary);
     list.append(card);
   });
   const flying = PF.view === 'flight';
