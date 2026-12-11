@@ -20,7 +20,7 @@ PF.createSlide = (key, index) => {
     return node;
   };
   const head = add(el('div', 'slide-index'));
-  head.append(el('b', '', `0${index + 1}`), el('span', '', p.category));
+  head.append(el('b', '', PF.numberOf(key)), el('span', '', p.category));
   add(el('h3', p.title.length > 8 ? 'long' : '', p.title));
   add(el('h4', '', p.lead));
   add(el('p', 'slide-role', `${p.role} · ${p.period}`));
@@ -41,7 +41,9 @@ PF.createSlide = (key, index) => {
 
   const visual = el('div', 'slide-visual');
   const phones = el('div', 'phones');
-  [['back', t.back], ['front', t.front]].forEach(([side, at]) => {
+  /* 가로 화면(데스크톱 시안)은 한 장만 크게, 세로 화면은 두 장을 겹쳐 놓는다 */
+  const shots = t.wide ? [['front wide', t.front]] : [['back', t.back], ['front', t.front]];
+  shots.forEach(([side, at]) => {
     const [file, alt] = p.images[at];
     const device = el('div', `device ${side}`);
     const [width, height] = p.imageSizes[file];

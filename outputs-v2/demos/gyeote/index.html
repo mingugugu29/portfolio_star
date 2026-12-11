@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>곁에 이지모드 프로토타입</title>
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+:root{
+  --yellow:#FEE500; --yellow-d:#F5DC00; --ink:#191919; --sub:#5B6168; --bg:#F2F4F6; --card:#fff; --line:#E3E6EA;
+  --o:#1F5FD6; --o-bg:#E8F0FE; --x:#D32F2F; --x-bg:#FDECEC; --ok:#1B7F3B; --ok-bg:#E6F4EA;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);background:#dfe2e6;display:flex;gap:32px;justify-content:center;align-items:flex-start;padding:8px 24px;flex-wrap:wrap}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.phone{width:390px;height:min(844px,calc(100vh - 16px));min-height:640px;background:var(--bg);border-radius:36px;box-shadow:0 10px 40px rgba(0,0,0,.25);overflow:hidden;position:relative;border:8px solid #222;flex:none}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+
+/* 상단 */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px}
+.bar.over{position:absolute;top:0;left:0;right:0;z-index:3}
+.bar.page{background:#fff;border-bottom:1px solid var(--line);min-height:68px}
+.round{width:48px;height:48px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18);font-size:24px;display:grid;place-items:center;flex:none}
+.bar.page .round{box-shadow:none;background:var(--bg)}
+.chips{display:flex;gap:4px;align-items:center;min-width:0}
+.chip{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15);border-radius:999px;padding:7px 10px;font-size:17px;font-weight:800;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.chip.y{background:var(--yellow);box-shadow:none}
+.bar.page .chip{box-shadow:none;background:var(--bg)} .bar.page .chip.y{background:var(--yellow)}
+.dot{width:10px;height:10px;border-radius:50%;background:#9aa0a6;display:inline-block}
+.dot.talk{background:var(--o);animation:pulse .8s infinite} .dot.hear{background:var(--x);animation:pulse .8s infinite}
+@keyframes pulse{50%{opacity:.3}}
+
+/* 지도 영역 + 시트 */
+.mapzone{flex:1;position:relative;min-height:170px;overflow:hidden;background:#E9EDF0}
+.mapzone svg{width:100%;height:100%;display:block}
+.cap{position:absolute;left:12px;right:12px;top:68px;background:rgba(25,25,25,.86);color:#fff;border-radius:16px;padding:8px 12px;font-size:18px;line-height:1.35;z-index:2;opacity:0;transition:opacity .35s;pointer-events:none}.cap.show{opacity:1}
+.cap:empty{display:none}
+.sheet{container-type:inline-size;flex:none;background:#fff;border-radius:28px 28px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.12);padding:20px 20px 18px;max-height:78%;overflow:auto;position:relative;z-index:4}
+.page-body{container-type:inline-size;flex:1;overflow:auto;padding:16px}
+.pg-actions{padding:12px 20px 20px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+h1{font-size:30px;line-height:1.3;font-weight:800;margin-bottom:12px}
+.p{font-size:24px;line-height:1.45;color:var(--sub)}
+.hint{font-size:20px;color:var(--sub);margin:8px 0 12px;line-height:1.4}
+
+/* 버튼 (카카오 T 느낌: 노란 주 버튼 + 회색 채움 보조) */
+.btn{min-height:72px;border-radius:16px;font-size:26px;font-weight:800;width:100%;padding:10px 14px;background:var(--bg);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--yellow)} .btn.primary:active{background:var(--yellow-d)}
+.btn.danger{background:var(--x-bg);color:var(--x)}
+.btn.sm{min-height:60px;font-size:22px}
+.btn.line{background:#fff;border:2px solid var(--line)}
+.stack{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.ox .btn{min-height:96px;font-size:clamp(22px,7cqw,28px);flex-direction:column;gap:2px;white-space:nowrap}
+.ox .o{background:var(--o-bg);color:var(--o)} .ox .x{background:var(--x-bg);color:var(--x)}
+.ox .ic{font-size:36px}
+
+/* 한 줄 표시 (단 나뉘지 않게) */
+.l1{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 4px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:left}
+.l1:last-of-type{border-bottom:0}
+.l1 .k{font-size:clamp(18px,6cqw,22px);color:var(--sub);flex:none;min-width:22cqw}
+.l1 .v{font-size:clamp(20px,8cqw,30px);font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.l1 .go{font-size:28px;color:#9aa0a6;flex:none}
+.l1.big .v{font-size:clamp(22px,9cqw,34px)}
+.card1{display:flex;align-items:center;gap:10px;width:100%;min-height:72px;padding:8px 12px;border-radius:16px;background:var(--bg);margin-bottom:10px;white-space:nowrap}
+.card1 .em{font-size:30px;flex:none;width:40px;text-align:center;overflow:visible}
+.card1 .nm{font-size:clamp(20px,7.6cqw,28px);font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.card1 .tag{font-size:clamp(16px,5.2cqw,20px);color:var(--sub);background:#fff;border-radius:999px;padding:6px 12px;flex:none}
+.card1:active{background:#e7eaee}
+.card1.ph{width:calc(100% + 40px);margin:0 -20px;padding:0 20px;height:84px;min-height:84px;gap:16px;border:0;border-bottom:1px solid var(--line,#e3e6ea);border-radius:0!important;background:transparent;overflow:visible}
+.card1.ph:first-of-type{border-top:1px solid var(--line,#e3e6ea)}
+.card1.ph .art{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;color:#0A66F0}.card1.ph .art .lu{width:36px;height:36px;stroke-width:1.75}.card1.ph .art img{width:44px;height:44px;border-radius:8px;object-fit:cover}
+.card1.ph .txt{flex:1;min-width:0;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding:0}.card1.ph .nm{flex:1;min-width:0;padding:0;font-size:clamp(24px,8cqw,30px)}.card1.ph .tag{margin:0;background:none;padding:0;font-size:20px;color:var(--sub)}
+.card1.ph .go{flex:none;color:#9aa0a6}.card1.ph .go .lu{width:24px;height:24px}
+.card1.ph:active{background:#EEF5FF}
+.inrow input{flex:1;min-width:0;font-size:clamp(22px,7cqw,26px);font-weight:700;border:0;outline:0;background:none;height:100%}.inrow input::placeholder{color:#9aa0a6;font-weight:500}
+.inrow .go2{flex:none;font-size:24px;font-weight:800;color:var(--blue,#0A66F0);padding:12px 4px}
+.inrow:focus-within{background:#EEF5FF}
+.hrow{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.hrow h1{margin:0 0 10px}.hrow .linkbtn{margin:0;padding:8px 0;min-height:44px;font-size:20px}
+.bleedbar{margin:14px -20px -18px}.bleedbar .btn{border-radius:0!important;height:76px;font-size:28px}
+
+.card1.tel .nm{font-size:clamp(20px,7.2cqw,26px)}
+.place{overflow:hidden;display:flex;align-items:center;gap:8px;background:#fff;border-radius:16px;padding:8px 10px;margin-bottom:10px;white-space:nowrap;border:2px solid var(--line)}
+.place .em{display:none}
+.place .nm{font-size:clamp(17px,5.6cqw,21px);font-weight:800;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.place .al{font-size:clamp(14px,4.6cqw,17px);color:var(--sub);flex:1 0 auto;white-space:nowrap}
+.place .rm{font-size:20px;flex:none;width:36px;height:36px}
+.inl{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:14px;padding:0 12px;margin-bottom:10px;white-space:nowrap}
+.inl span{font-size:clamp(16px,5cqw,20px);color:var(--sub);flex:none}
+.inl input{flex:1;min-width:0;font-size:clamp(17px,5.4cqw,22px);padding:14px 0;border:0;outline:0;background:none}
+
+.eta{background:var(--yellow);border-radius:16px;padding:14px;font-size:32px;font-weight:800;text-align:center;margin-bottom:10px}
+.eta.w{background:#fff;border:2px solid var(--line)}
+.mini{display:flex;align-items:center;gap:12px;width:100%;background:var(--bg);border-radius:16px;padding:10px 14px;margin:8px 0;white-space:nowrap;text-align:left}
+.mini .t{font-size:28px;flex:none}.mini .pl{font-size:clamp(20px,7cqw,26px);font-weight:900;flex:1;min-width:0}.mini .s{font-size:clamp(16px,5cqw,20px);color:var(--sub);flex:none}
+.car{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--bg);border-radius:16px;padding:12px;margin-bottom:8px;min-width:0}
+.car>div:last-child{display:contents}
+.car .im{order:1;width:84px;height:64px;border-radius:12px;background:#fff;display:grid;place-items:center;font-size:44px;flex:none}
+.car .md{order:2;flex:1;min-width:0;font-size:clamp(17px,5.4cqw,22px);color:var(--sub);line-height:1.3}.car .pl{order:3;flex:0 0 100%;text-align:center;font-size:clamp(26px,9.4cqw,38px);font-weight:900;white-space:nowrap}
+.bignote{border-radius:20px;padding:18px;text-align:center;margin-bottom:10px}
+.bignote.w{background:var(--x-bg);border:3px solid var(--x)} .bignote.k{background:var(--ok-bg);border:3px solid var(--ok)}
+.bignote .em{font-size:56px}
+.prog{height:12px;border-radius:6px;background:var(--bg);overflow:hidden;margin:14px 0}
+.prog i{display:block;height:100%;width:30%;background:var(--yellow);animation:slide 1.4s infinite}
+@keyframes slide{0%{margin-left:-30%}100%{margin-left:100%}}
+.dlg{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;z-index:10}
+.dlg .in{background:#fff;width:100%;border-radius:28px 28px 0 0;padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;max-height:80%;overflow:auto}
+.toast{position:absolute;left:16px;right:16px;top:76px;background:#222;color:#fff;font-size:20px;border-radius:14px;padding:12px 14px;text-align:center;z-index:20}
+.tg{display:flex;justify-content:space-between;align-items:center;min-height:60px;border-bottom:1px solid var(--line);font-size:clamp(18px,5.6cqw,22px);gap:10px}.tg span{flex:1;min-width:0}
+.sw{width:68px;height:40px;border-radius:999px;background:#bbb;position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:32px;height:32px;border-radius:50%;background:#fff;transition:.15s}
+.sw.on{background:var(--ok)} .sw.on::after{left:32px}
+.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;border:2px solid var(--line)}
+.dots{display:flex;gap:14px;justify-content:center;margin:10px 0 14px}
+.dots i{width:24px;height:24px;border-radius:50%;border:3px solid var(--ink)} .dots i.on{background:var(--ink)}
+.pin{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pin .btn{min-height:58px;font-size:26px}
+.gb{background:#222;color:#fff}
+.msg{display:flex;gap:10px;align-items:center;background:#FFF8CC;border-radius:16px;padding:10px;margin:8px 0}
+.msg .ph{width:52px;height:52px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:30px;flex:none;border:2px solid var(--yellow)}
+.msg .tx{flex:1;min-width:0}
+.msg .tx b{display:block;font-size:clamp(14px,4.4cqw,17px);color:var(--sub)}
+.msg .tx span{display:block;font-size:clamp(16px,5.2cqw,21px);line-height:1.3;font-weight:700}
+.msg .play{width:52px;height:52px;border-radius:50%;background:var(--yellow);font-size:20px;flex:none}
+.chipbtn{padding:10px 12px;border-radius:999px;background:var(--bg);font-size:clamp(15px,4.6cqw,19px);font-weight:800;white-space:nowrap}
+.chiprow{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.tl{display:flex;gap:10px;align-items:center;min-height:44px;white-space:nowrap;font-size:clamp(17px,5.4cqw,22px)}.tl.cur{font-weight:800}.tl.todo{color:#9aa0a6}
+.sel{outline:3px solid var(--yellow);background:#FFFBE0!important}
+/* 사이드 패널 */
+.side{width:380px;max-width:100%;background:#fff;border-radius:20px;padding:18px;box-shadow:0 4px 20px rgba(0,0,0,.1);font-size:15px;margin-top:8px}
+.side h2{font-size:20px;margin-bottom:6px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button{padding:7px 10px;border-radius:10px;background:#f0f0f0;font-size:14px}
+.tabs button.on,.tabs-btn.on{background:var(--yellow);font-weight:700}
+.tabs-btn{padding:8px 12px;border-radius:10px;background:#f0f0f0;font-size:14px}
+.api{background:#f7f7f7;border-radius:12px;padding:12px;margin-top:10px;line-height:1.5}
+.api b{display:block;margin-bottom:4px}
+.note{color:#666;margin-top:10px;font-size:13px;line-height:1.5}
+.sim{display:flex;gap:6px;margin-top:6px}
+.sim input{flex:1;padding:9px;border:1px solid #bbb;border-radius:8px;font-size:14px}
+.sim button{padding:9px 12px;border-radius:8px;background:var(--yellow);font-weight:700;font-size:14px}
+
+/* lucide 아이콘 */
+.lu{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em}
+.round .lu{width:24px;height:24px}
+.card1 .em .lu,.place .em .lu{width:28px;height:28px}
+.l1 .go .lu{width:24px;height:24px}
+.ox .ic{display:inline-flex}.ox .ic .lu{width:36px;height:36px}
+.bignote .em .lu{width:56px;height:56px}
+.bigic{display:flex;justify-content:center;margin-bottom:6px}.bigic .lu{width:54px;height:54px}
+.msg .ph .lu{width:30px;height:30px}
+.play .lu{width:22px;height:22px;fill:currentColor}
+.mini .t .lu{width:28px;height:28px}
+.tl .lu{width:22px;height:22px}
+.tl.todo .lu{opacity:.6}
+.cap .lu{width:18px;height:18px;vertical-align:-.25em}
+.linkbtn{display:block;margin:4px auto 0;padding:12px 16px;font-size:20px;color:var(--sub);text-decoration:underline;min-height:48px}
+@keyframes pop{0%{transform:scale(2.2);opacity:0}60%{transform:scale(.9);opacity:1}100%{transform:scale(1)}}
+.stamps .lu:last-child{animation:pop .55s ease-out}
+.lg{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line,#e3e6ea);font-size:24px}.lg .d{width:110px;color:#666;font-size:20px}.lg .nm{font-weight:800;flex:1}
+.stamps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px}.stamps .lu{width:26px;height:26px}
+.rm .lu{width:20px;height:20px}
+.toggle-theme{display:flex;gap:6px;margin:10px 0 0}
+
+/* 카카오 T 기준(추정): 파랑 강조 + 흰 카드/연회색 배경 + 노랑은 브랜드 마크·택시 표시등에만. 값은 이미지 샘플링 추정이며 실제 앱 캡처로 교체 */
+.guide{--ink:#252D38;--sub:#666;--bg:#F4F4F4;--line:#E3E6EA;--x:#C62828;--blue:#0A66F0;--blue-d:#0856C7;--blue-bg:#EEF5FF;--navy:#282D4B}
+.guide .screen{color:#252D38}
+.guide .btn,.guide .card1,.guide .mini,.guide .car,.guide .msg,.guide .eta,.guide .inl,.guide .place,.guide .card,.guide .bignote,.guide .cap{border-radius:12px}
+.guide .sheet{border-radius:20px 20px 0 0;padding-top:8px}
+.handle{display:none;width:100%;height:22px;position:relative;margin:0 0 4px}
+.handle::after{content:"";position:absolute;left:50%;top:9px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:#B8BCC2}
+.guide .handle{display:block}
+.guide .sheet.min>*:not(.handle):not(:nth-child(2)){display:none}
+.guide .btn.primary{background:var(--blue);color:#fff}.guide .btn.primary:active{background:var(--blue-d)}
+.guide .btn.line{border:2px solid var(--line)}
+.guide .btn.danger{background:#fff;color:var(--x);border:2px solid var(--x)}
+.guide .ox .o{background:var(--blue);color:#fff}
+.guide .ox .x{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.guide .msg{background:var(--bg);border:2px solid var(--line)}
+.guide .msg .ph{border-color:var(--navy)}
+.guide .bignote.w{background:#fff;border:3px solid var(--x);color:var(--x)}
+.guide .bignote.w .p{color:var(--ink)}
+.guide .bignote.k{background:#fff;border:3px solid var(--blue)}
+.guide .sel{background:var(--blue-bg)!important;outline:3px solid var(--blue)}
+.guide .eta{background:var(--blue-bg);color:var(--blue)}
+.guide .eta.w{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.guide .l1 .k,.guide .hint,.guide .p{color:var(--sub)}
+.guide .l1 .v.fare{color:var(--blue)}
+.guide .chipbtn{background:var(--bg);border:2px solid var(--line)}
+.guide .chipbtn.sel{background:var(--blue-bg);border-color:var(--blue);color:var(--blue)}
+.guide .sw.on{background:var(--blue)}
+.guide .chip.y,.guide .bar.page .chip.y{background:var(--navy);color:#fff}
+.guide .play{background:var(--blue);color:#fff}
+.guide .prog i{background:var(--blue)}
+.guide .stamps .lu{color:var(--navy)}
+.guide .l1 .go,.guide .mini .s{color:#9aa0a6}
+.guide .tl.cur{color:var(--blue)}
+
+/* 경계 없는 전폭 줄 방식: 시트 안의 카드·버튼을 화면 끝까지 닿는 줄로 */
+.guide .sheet .stack{margin:14px -20px -18px;gap:0}
+.guide .sheet .stack .btn{border-radius:0;border:0;border-top:1px solid var(--line);background:#fff;color:var(--ink);min-height:68px}
+.guide .sheet .stack .btn.sm{min-height:64px;font-size:24px}
+.guide .sheet .stack .btn.primary{background:var(--blue);color:#fff;min-height:76px;font-size:28px;border-top:0;order:9}
+.guide .sheet .stack .btn.danger{color:var(--x)}
+.guide .sheet .ox{margin:14px -20px 0;gap:0}
+.guide .sheet .ox .btn{border-radius:0;min-height:88px}
+.guide .sheet .ox .x{border:0;border-left:1px solid var(--line);border-top:1px solid var(--line)}
+.guide .sheet .ox+.stack{margin-top:0}
+.guide .sheet .car,.guide .sheet .mini,.guide .sheet .msg,.guide .sheet .card{background:none;border:0;border-radius:0;border-top:1px solid var(--line);padding-left:0;padding-right:0;margin-left:0;margin-right:0}
+.guide .sheet .car .im{background:var(--bg)}
+.guide .sheet .eta{margin:0 -20px 10px;border-radius:0;text-align:left;padding:14px 20px}
+.guide .sheet .bignote{margin-left:-20px;margin-right:-20px;border-radius:0;border-width:3px 0}
+@media(max-width:860px){.side{width:100%}body{padding:8px}}
+</style>
+<style>/* 포트폴리오 3D 폰 화면 안에 넣는 판: 안내 패널을 숨기고 폰 테두리 없이 화면만 꽉 채운다 */
+body{padding:0!important;gap:0!important;display:block!important;background:#F2F4F6!important}
+.side{display:none!important}
+.phone{width:100%!important;height:100vh!important;min-height:0!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+</style>
+</head>
+<body class="guide">
+
+<div class="phone" id="phone"><div id="screen" class="screen"></div></div>
+
+<aside class="side">
+  <h2>곁에 이지모드 프로토타입</h2>
+  <div style="color:#666">컨셉 시연용입니다. 실제 택시는 호출되지 않고 위치·요금·차량은 모두 예시(가상)입니다. 대기·이동 시간은 시연용으로 줄였습니다.</div>
+  <div class="toggle-theme"><button id="th0" class="tabs-btn" onclick="setTheme(0)">이전 디자인(노랑)</button><button id="th1" class="tabs-btn on" onclick="setTheme(1)">카카오 T 기준(추정, 파랑)</button></div>
+  <div class="note" style="margin-top:6px">카카오 T 기준 = 파랑 강조(주 버튼·요금·선택), 흰 카드·연회색 배경, 노랑은 브랜드 마크·택시 표시등에만, 시트 손잡이(탭하면 접기), 검은 "출발" 핀. 색 값은 이미지 샘플링 추정이라 실제 앱 캡처로 교체 필요.</div>
+  <div class="tabs" id="tabs"></div>
+  <div class="api" id="apiBox"></div>
+  <div class="api">
+    <b>{{i:mic}} 음성 AI 시연 (마이크 대신 글자로)</b>
+    마이크가 안 될 때, 말한 것처럼 입력해 보세요.
+    <div class="sim"><input id="simIn" placeholder="예: 병원 가게 택시 잡아줘" onkeydown="if(event.key==='Enter')simSay()"><button onclick="simSay()">말하기</button></div>
+    <div class="tabs" style="margin-bottom:0">
+      <button onclick="simSay('병원 가게 택시 잡아줘')">병원 가게 택시 잡아줘</button>
+      <button onclick="simSay('응')">응</button><button onclick="simSay('아니')">아니</button>
+      <button onclick="simSay('취소해')">취소해</button><button onclick="simSay('다시 말해줘')">다시</button>
+    </div>
+  </div>
+  <div class="note">
+    <b>가정 / 한계</b><br>
+    · 카카오 T 느낌(지도 위 시트 + 노란 호출 버튼)은 일반적인 인상 기준이며 실제 앱 캡처로 비교하기 전의 임시 디자인입니다.<br>
+    · 음성 이해는 단어 매칭(네/아니/장소 이름/취소/다시)입니다. 실제 서비스는 대화형 AI(예: Gemini)로 바꿉니다.<br>
+    · 음성 읽기는 브라우저 기본 기능, 지도는 예시 그림입니다.
+  </div>
+</aside>
+
+<script>
+
+/* ===== lucide 아이콘 ===== */
+const ESC={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>ESC[c]);
+const ALIAS={'circle-check':['CircleCheck','CheckCircle2','CheckCircle'],'house':['House','Home'],'loader':['Loader','LoaderCircle','Loader2'],'x':['X'],'user-round':['UserRound','User'],'trash-2':['Trash2'],'chevron-right':['ChevronRight'],'arrow-left':['ArrowLeft'],'volume-2':['Volume2'],'volume-x':['VolumeX'],'car-taxi-front':['CarTaxiFront','Car'],'shopping-cart':['ShoppingCart'],'map-pin':['MapPin'],'credit-card':['CreditCard']};
+const pascal=n=>n.split('-').map(w=>w[0].toUpperCase()+w.slice(1)).join('');
+function icNode(name){
+  const L=window.lucide&&window.lucide.icons;if(!L)return null;
+  for(const k of (ALIAS[name]||[pascal(name)])){if(L[k])return L[k]}
+  const k=pascal(name);return L[k]||null;
+}
+function icNodes(name){
+  const node=icNode(name);if(!node)return '';
+  return (node[2]||[]).map(([tag,attrs])=>`<${tag} ${Object.entries(attrs).filter(([a])=>a!=='key').map(([a,v])=>`${a}="${v}"`).join(' ')}/>`).join('');
+}
+function ic(name,size){
+  const inner=icNodes(name);
+  return `<svg class="lu" ${size?`style="width:${size}px;height:${size}px"`:''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+}
+const icons=h=>h.replace(/\{\{i:([a-z0-9-]+)\}\}/g,(m,n)=>ic(n));
+function setTheme(g){
+  document.body.classList.toggle('guide',!!g);
+  $('#th0').classList.toggle('on',!g);$('#th1').classList.toggle('on',!!g);
+  if(window.render&&S.cur)render(S.cur,S.opt);
+}
+
+/* ===== 상태 ===== */
+const S = {
+  sound:true, timers:[], prev:'home', dest:'h', pay:'card', from:'home', cur:'home',
+  places:[
+    {id:'h',em:'{{i:hospital}}',name:'행복대학병원',alias:'병원',tag:'20분'},
+    {id:'m',em:'{{i:house}}',name:'집',alias:'집',tag:'5분'}
+  ],
+  homeSpot:'예시아파트 101동 앞', card:true, phoneBtn:false,
+  notify:{call:true,ride:true,arrive:true,cancel:true},
+  family:{name:'민수',rel:'손주',face:'{{i:user-round}}'}, byFamily:false, gc:{dest:'h',pay:'card',preset:0,rec:false}, pin:'', stampCount:2, logged:false, log:[{d:'11월 12일',n:'행복대학병원'},{d:'11월 21일',n:'집'}], fail:false, voice:null, say:'', canCancel:false, prevForCancel:'wait'
+};
+const MSGS=[
+  {label:'천천히 나오세요', call:'할아버지, 택시 불러놨어요. 천천히 나오세요.', arrive:'병원 잘 도착하셨네요! 진료 잘 받으세요.'},
+  {label:'길 조심하세요', call:'택시 불러놨어요. 길 조심하세요!', arrive:'잘 도착하셨죠? 끝나면 전화 주세요.'}
+];
+const msgOf=k=>MSGS[S.gc.preset][k];
+const PRICE={h:'약 6,000원',m:'약 5,000원',k:'약 4,000원'};
+const PLATE='서울 00바 0000';
+const $=s=>document.querySelector(s);
+const screenEl=$('#screen');
+const destOf=()=>S.places.find(x=>x.id===S.dest)||S.places[0];
+
+function clearTimers(){S.timers.forEach(t=>{clearTimeout(t);clearInterval(t)});S.timers=[]}
+function after(ms,fn){S.timers.push(setTimeout(fn,ms))}
+function every(ms,fn){S.timers.push(setInterval(fn,ms))}
+
+/* ===== 음성 AI ===== */
+function setAI(state){
+  const d=$('#aiDot'),t=$('#aiTxt'); if(!d)return;
+  d.className='dot '+(state==='talk'?'talk':state==='hear'?'hear':'');
+  t.textContent=state==='talk'?'말하는 중':state==='hear'?'듣는 중':'AI 도우미';
+}
+function speak(t,force){
+  const cap=$('#cap'); if(cap){cap.innerHTML=t?(ic('volume-2')+' '+esc(t)):'';cap.classList.add('show');clearTimeout(window._capT);window._capT=setTimeout(()=>{const c=$('#cap');if(c)c.classList.remove('show')},9000)}
+  try{
+    speechSynthesis.cancel();
+    if((!S.sound&&!force)||!t){setAI();return}
+    const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.95;
+    u.onstart=()=>setAI('talk');u.onend=()=>setAI();u.onerror=()=>setAI();
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function toggleSound(){S.sound=!S.sound;if(!S.sound){try{speechSynthesis.cancel()}catch(e){}}render(S.cur,S.opt)}
+function toggleSheet(){const sh=$('#sheet');if(sh)sh.classList.toggle('min')}
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;screenEl.append(t);setTimeout(()=>t.remove(),2800)}
+function understand(t){
+  const n=t.replace(/\s/g,'');const has=a=>a.some(w=>n.includes(w));
+  if(has(['취소']))return{k:'cancel'};
+  if(has(['다시','한번더','뭐라고']))return{k:'repeat'};
+  if(has(['아니','아냐','싫','안부','그만','달라','아직']))return{k:'no'};
+  const pl=S.places.find(p=>n.includes(p.alias.replace(/\s/g,''))||n.includes(p.name.replace(/\s/g,'')));
+  if(pl)return{k:'place',p:pl};
+  if(has(['전화','114']))return{k:'phone'};
+  if(has(['네','예','응','그래','맞','좋','불러','부탁','확인','탔','보여','알겠']))return{k:'yes'};
+  if(has(['택시']))return{k:'taxi'};
+  return{k:'unknown'};
+}
+function hear(text){
+  setAI();
+  toast('“'+text+'”');
+  const r=understand(text);
+  if(r.k==='cancel'){ if(S.canCancel)askCancel(); else speak('지금은 취소할 택시가 없어요.'); return}
+  if(r.k==='repeat'){speak(S.say);return}
+  if(r.k==='place'){ if(['home','confirm','why'].includes(S.cur)){pickDest(r.p.id)} else speak('지금은 가는 곳을 바꿀 수 없어요.'); return}
+  if(r.k==='phone'&&S.phoneBtn&&S.cur==='fail'){go('phone');return}
+  if(r.k==='taxi'){ if(S.cur==='home'){S.say='어디로 갈까요? 병원이나 집이라고 말씀해 주세요.';speak(S.say)} return}
+  if((r.k==='yes'||r.k==='no')&&S.voice&&S.voice[r.k]){S.voice[r.k]();return}
+  speak(S.cur==='home'?'어디로 가세요? 병원이나 집이라고 말씀해 주세요.':'잘 못 들었어요. 버튼을 눌러 주세요.');
+}
+function listen(){
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!R){toast('이 브라우저는 말 인식이 안 돼요. 오른쪽 입력칸을 써 보세요.');return}
+  try{
+    try{speechSynthesis.cancel()}catch(e){}   // 도우미가 말하는 동안에는 듣지 않음
+    const r=new R();r.lang='ko-KR';
+    r.onstart=()=>setAI('hear');r.onend=()=>setAI();
+    r.onresult=e=>hear(e.results[0][0].transcript);
+    r.onerror=()=>{setAI();toast('마이크를 쓸 수 없어요. 버튼을 눌러 주세요.')};
+    r.start();
+  }catch(e){toast('마이크를 쓸 수 없어요.')}
+}
+function simSay(t){const v=t||$('#simIn').value.trim();if(!v)return;$('#simIn').value='';hear(v)}
+
+/* ===== 지도 (예시 그림, 카카오 T처럼 밝은 회색 지도 + 노란 택시) ===== */
+const H={x:70,y:230}, P={x:280,y:70};
+const ROUTE_RIDE=[H,{x:70,y:150},{x:210,y:150},{x:210,y:70},P];
+const ROUTE_WAIT=[{x:300,y:30},{x:300,y:230},H];
+function along(pts,p){
+  const seg=[];let tot=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);seg.push(d);tot+=d}
+  let t=p*tot;for(let i=0;i<seg.length;i++){if(t<=seg[i]){const f=seg[i]?t/seg[i]:0;return{x:pts[i].x+(pts[i+1].x-pts[i].x)*f,y:pts[i].y+(pts[i+1].y-pts[i].y)*f}}t-=seg[i]}
+  return pts[pts.length-1];
+}
+const pl=pts=>pts.map((q,i)=>(i?'L':'M')+q.x+' '+q.y).join(' ');
+function pinSvg(x,y,text,dark){
+  const w=Math.max(60,text.length*15+22);
+  return `<g><rect x="${x-w/2}" y="${y-50}" width="${w}" height="30" rx="15" fill="${dark?'#191919':'#fff'}" stroke="${dark?'#191919':'#cfd4da'}"/>
+  <text x="${x}" y="${y-30}" font-size="15" font-weight="800" text-anchor="middle" fill="${dark?'#fff':'#191919'}">${text}</text>
+  <circle cx="${x}" cy="${y}" r="9" fill="${dark?'#191919':'#fff'}" stroke="#191919" stroke-width="4"/></g>`;
+}
+function taxiSvg(x,y,small){const r=small?13:19,z=small?16:24;return `<g><circle cx="${x}" cy="${y}" r="${r}" fill="#FEE500" stroke="#191919" stroke-width="3"/><svg x="${x-z/2}" y="${y-z/2}" width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="#191919" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${icNodes('car-taxi-front')}</svg></g>`}
+function mapSvg(o){
+  const {mode,p=0,pulse}=o;
+  const G=document.body.classList.contains('guide');
+  const RC=G?'#0A66F0':'#191919', WC=G?'#0A66F0':'#FEE500', HOME=G?'출발':'우리 집';
+  let g='';
+  if(mode==='overview'){
+    g+=taxiSvg(250,110,true)+taxiSvg(130,150,true)+taxiSvg(300,200,true)+pinSvg(H.x,H.y,HOME,true);
+    if(pulse)g+=`<circle cx="${H.x}" cy="${H.y}" r="18" fill="none" stroke="${G?'#0A66F0':'#FEE500'}" stroke-width="5"><animate attributeName="r" values="14;60" dur="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="1.4s" repeatCount="indefinite"/></circle>`;
+  }else if(mode==='route'){
+    g+=`<path d="${pl(ROUTE_RIDE)}" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${pl(ROUTE_RIDE)}" stroke="${RC}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    g+=pinSvg(H.x,H.y,HOME,true)+pinSvg(P.x,P.y,destOf().name,false);
+  }else if(mode==='wait'){
+    const t=along(ROUTE_WAIT,p);
+    g+=`<path d="${pl(ROUTE_WAIT)}" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${pl(ROUTE_WAIT)}" stroke="${WC}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    g+=pinSvg(H.x,H.y,'타는 곳',true)+taxiSvg(t.x,t.y);
+  }else if(mode==='ride'||mode==='arrived'){
+    const t=along(ROUTE_RIDE,mode==='arrived'?1:p);
+    g+=`<path d="${pl(ROUTE_RIDE)}" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${pl(ROUTE_RIDE)}" stroke="${RC}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    g+=pinSvg(P.x,P.y,destOf().name,false)+taxiSvg(t.x,t.y);
+  }
+  return `<svg viewBox="0 0 340 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="지도(예시)">
+    <rect width="340" height="300" fill="#E9EDF0"/>
+    <rect x="220" y="170" width="70" height="50" rx="10" fill="#D8E8D2"/><rect x="10" y="20" width="90" height="40" rx="10" fill="#D8E8D2"/>
+    <path d="M0 270 Q120 250 340 285 L340 300 L0 300Z" fill="#CFE0F0"/>
+    <g fill="#fff"><rect x="0" y="144" width="340" height="12"/><rect x="0" y="224" width="340" height="12"/><rect x="0" y="64" width="340" height="12"/>
+    <rect x="64" y="0" width="12" height="300"/><rect x="204" y="0" width="12" height="300"/><rect x="294" y="0" width="12" height="300"/><rect x="144" y="0" width="8" height="300"/></g>
+    ${g}</svg>`;
+}
+function drawMap(o){const m=$('#mz');if(m)m.innerHTML=mapSvg(o)}
+
+/* ===== 화면 뼈대 ===== */
+function barHtml(o,cls){
+  const back=o.back===false?'<span style="width:48px"></span>':`<button class="round" aria-label="뒤로" onclick="go('${o.back||'home'}')">{{i:arrow-left}}</button>`;
+  const mid=o.guardian?'<div class="chips"><span class="chip gb">보호자 설정</span></div>'
+    :`<div class="chips"><span class="chip y">이지모드</span><span class="chip"><i class="dot" id="aiDot"></i><span id="aiTxt">AI 도우미</span></span></div>`;
+  return `<header class="bar ${cls}">${back}${mid}<button class="round" aria-label="소리 켜기 끄기" onclick="toggleSound()">${S.sound?'{{i:volume-2}}':'{{i:volume-x}}'}</button></header>`;
+}
+function mapView(o){
+  S.canCancel=!!o.cancel;
+  return `${barHtml(o,'over')}<div class="mapzone"><div id="mz" style="height:100%">${mapSvg(o.map)}</div><div class="cap" id="cap"></div></div>
+  <section class="sheet" id="sheet"><button class="handle" aria-label="시트 접기·펼치기" onclick="toggleSheet()"></button>${o.body}${o.actions||''}</section>`;
+}
+function pageView(o){
+  S.canCancel=false;
+  return `${barHtml(o,'page')}<div class="page-body">${o.body}</div><div class="pg-actions">${o.actions||''}</div>`;
+}
+function cancelBtn(){return `<button class="btn danger sm" onclick="askCancel()">택시 취소</button>`}
+function voiceBtn(label){return `<button class="btn sm line" onclick="listen()">{{i:mic}} ${label||'말로 대답하기'}</button>`}
+function oxHtml(yes,no,yf,nf){return `<div class="ox"><button class="btn o" onclick="${yf}"><span class="ic">{{i:circle}}</span>${yes}</button><button class="btn x" onclick="${nf}"><span class="ic">{{i:x}}</span>${no}</button></div>`}
+const carMini=()=>`<button class="mini" onclick="go('car',{back:true})"><span class="t">{{i:car-taxi-front}}</span><span class="pl">${PLATE}</span><span class="s">크게 {{i:chevron-right}}</span></button>`;
+
+/* ===== 화면 정의 ===== */
+const SCREENS={
+  home(){
+    S.say='어디 가세요? 병원이나 집을 누르거나 말씀해 주세요. 다른 곳은 아래에 적을 수 있어요.';S.voice=null;
+    return mapView({back:false,map:{mode:'overview'},body:`
+      <h1>어디 가세요?</h1>
+      ${S.places.slice(0,3).map(p=>`<button class="card1 ph" onclick="pickDest('${p.id}')"><span class="art">${p.photo?`<img src="${p.photo}" alt="">`:p.em}</span><span class="txt"><span class="nm">${p.name}</span><span class="tag">${p.tag}</span></span><span class="go">{{i:chevron-right}}</span></button>`).join('')}
+      <form class="card1 ph inrow" onsubmit="event.preventDefault();pickCustom(this.q.value)"><span class="art">{{i:keyboard}}</span><input name="q" autocomplete="off" aria-label="다른 곳 직접 입력" placeholder="다른 곳 직접 입력"><button type="submit" class="go2">가기</button></form>`,
+      actions:`<p class="hint" style="text-align:center;margin:10px 0 0">예: “병원 가게 택시 잡아줘”</p><div class="stack bleedbar"><button class="btn primary" onclick="listen()">{{i:mic}} 말해서 부르기</button></div>`});
+  },
+  confirm(){
+    const p=destOf();const pay=S.pay==='card'?'등록한 카드':'내릴 때 직접 결제';
+    S.say=`${p.name}까지 ${PRICE[p.id]||'약 6,000원'}이에요. 결제는 ${pay}로 해요. 이대로 부를까요?`;
+    S.voice={yes:startCall,no:()=>go('why')};
+    return mapView({back:'home',map:{mode:'route'},body:`
+      <h1>이대로 부를까요?</h1>
+      <button class="l1" onclick="editSheet('from')"><span class="k">출발</span><span class="v">${S.from==='home'?'우리 집':'지금 있는 곳'}</span><span class="go">{{i:chevron-right}}</span></button>
+      <button class="l1 big" onclick="editSheet('dest')"><span class="k">도착</span><span class="v">${p.name}</span><span class="go">{{i:chevron-right}}</span></button>
+      <button class="l1" onclick="editSheet('fare')"><span class="k">예상 요금</span><span class="v fare">${PRICE[p.id]||'약 6,000원'}</span><span class="go">{{i:chevron-right}}</span></button>
+      <button class="l1" onclick="editSheet('pay')"><span class="k">결제</span><span class="v">${pay}</span><span class="go">{{i:chevron-right}}</span></button>
+      <p class="hint">누르면 바꿀 수 있어요 · 요금은 예시이며 실제와 다를 수 있어요</p>`,
+      actions:oxHtml('네','아니요','startCall()',"go('why')")+`<div class="stack">${voiceBtn()}</div>`});
+  },
+  why(){
+    S.say='어디가 다른가요?';S.voice=null;
+    return mapView({back:'confirm',map:{mode:'route'},body:`<h1>어디가 다른가요?</h1>`,
+      actions:`<div class="stack"><button class="btn" onclick="editSheet('from')">출발</button><button class="btn" onclick="editSheet('dest')">도착</button><button class="btn" onclick="editSheet('pay')">결제</button><button class="btn line" onclick="go('home')">안 부를래요</button></div>`});
+  },
+  calling(){
+    S.say='택시를 부르고 있어요.';S.voice=null;S.logged=false;
+    after(3500,()=>{if(S.fail){S.fail=false;go('fail')}else go('car')});
+    return mapView({back:false,cancel:true,map:{mode:'overview',pulse:true},body:`<h1>택시를 부르고 있어요</h1><div class="prog"><i></i></div><p class="p">잠시만 기다려 주세요</p>`,actions:`<div class="stack">${cancelBtn()}</div>`});
+  },
+  fail(){
+    S.say='연결이 잘 안 돼요. 한 번 더 해볼까요?';S.voice={yes:startCall,no:()=>go('home')};
+    return mapView({back:false,map:{mode:'overview'},body:`<h1>연결이 잘 안 돼요</h1><p class="p">괜찮아요. 한 번 더 해볼까요?</p>`,
+      actions:`<div class="stack"><button class="btn primary" onclick="startCall()">다시 해볼게요</button>${S.phoneBtn?`<button class="btn" onclick="go('phone')">{{i:phone}} 전화로 부르기</button>`:''}<button class="btn line" onclick="go('home')">그만할래요</button></div>`});
+  },
+  car(opt){
+    const again=opt&&opt.back;
+    S.say='택시가 정해졌어요. 차 번호를 확인하셨어요?';S.voice={yes:()=>go(again?S.prev:'wait'),no:()=>toast('번호를 다시 한 번 읽어 드릴게요')};
+    return mapView({back:false,cancel:true,map:{mode:'wait',p:.15},body:`
+      <h1>택시가 정해졌어요</h1>
+      <div class="car"><div class="im">{{i:car-taxi-front}}</div><div><div class="pl">${PLATE}</div><div class="md">흰색 중형 승용차 (예시)</div></div></div>
+      <p class="p" style="font-weight:800;color:var(--ink)">차 번호를 확인하셨어요?</p>${S.byFamily?`<p class="hint">{{i:users}} ${S.family.rel} ${S.family.name}가 불러줬어요</p>`:''}`,
+      actions:`<div class="stack"><button class="btn primary" onclick="go('${again?S.prev:'wait'}')">{{i:circle}} 확인했어요</button>${voiceBtn()}${cancelBtn()}</div>`});
+  },
+  wait(){
+    S.prev='wait';S.voice=null;let p=0;
+    S.say='3분 뒤에 도착해요. 천천히 챙겨서 나가세요.';
+    every(500,()=>{
+      p=Math.min(1,p+0.04);drawMap({mode:'wait',p});
+      const e=$('#eta'),t=$('#tip');
+      if(p>=.5&&p<.8&&e)e.textContent='약 2분 뒤 도착해요';
+      if(p>=.8&&e&&e.textContent!=='곧 도착해요'){e.textContent='곧 도착해요';t.textContent='지금 나가세요';speak('택시가 곧 도착해요. 지금 나가세요.')}
+      if(p>=1){clearTimers();go('board1')}
+    });
+    return mapView({back:false,cancel:true,map:{mode:'wait',p:0},body:`
+      <div class="eta" id="eta">약 3분 뒤 도착해요</div>
+      <p class="p" id="tip" style="font-weight:800;color:var(--ink)">천천히 챙겨서 나가세요</p>
+      ${S.byFamily?`<p class="hint" style="margin:0 0 4px">{{i:users}} ${S.family.rel} ${S.family.name}가 불러줬어요</p>`:''}${carMini()}`,actions:`<div class="stack">${cancelBtn()}</div>`});
+  },
+  board1(){
+    S.prev='board1';S.say='택시가 도착했어요. 택시가 보이세요?';S.voice={yes:()=>go('board2'),no:()=>go('wait2')};
+    return mapView({back:false,cancel:true,map:{mode:'wait',p:.97},body:`<h1>택시가 보이세요?</h1>${carMini()}`,
+      actions:oxHtml('네','아직요',"go('board2')","go('wait2')")+`<div class="stack">${voiceBtn()}${cancelBtn()}</div>`});
+  },
+  wait2(){
+    S.say='타는 곳에서 조금 더 기다려 주세요.';S.voice={yes:()=>go('board1'),no:()=>{}};
+    return mapView({back:false,cancel:true,map:{mode:'wait',p:.97},body:`<h1>조금 더 기다려 주세요</h1><p class="p">타는 곳: ${S.homeSpot}</p>`,
+      actions:`<div class="stack"><button class="btn primary" onclick="go('board1')">택시가 보여요</button>${cancelBtn()}</div>`});
+  },
+  board2(){
+    S.prev='board2';S.say='차 번호가 맞나요? '+PLATE;S.voice={yes:()=>go('okride'),no:()=>go('wrongcar')};
+    return mapView({back:false,cancel:true,map:{mode:'wait',p:.97},body:`<h1>차 번호가 맞나요?</h1><div class="car"><div class="im">{{i:car-taxi-front}}</div><div><div class="pl">${PLATE}</div><div class="md">이 번호가 맞아야 타요</div></div></div>`,
+      actions:oxHtml('맞아요','달라요',"go('okride')","go('wrongcar')")+`<div class="stack">${voiceBtn()}${cancelBtn()}</div>`});
+  },
+  wrongcar(){
+    S.say='이 차는 타지 마세요.';S.voice={yes:()=>go('board1'),no:()=>{}};
+    return mapView({back:false,cancel:true,map:{mode:'wait',p:.97},body:`<div class="bignote w"><div class="em">{{i:hand}}</div><h1 style="margin:6px 0">이 차는 타지 마세요</h1><p class="p">차 번호를 다시 확인해 주세요</p></div>`,
+      actions:`<div class="stack"><button class="btn primary" onclick="go('board1')">다시 확인</button>${cancelBtn()}</div>`});
+  },
+  okride(){
+    S.say='이제 타셔도 돼요.';S.voice={yes:()=>go('ride'),no:()=>{}};
+    return mapView({back:false,map:{mode:'wait',p:.97},body:`<div class="bignote k"><div class="em">{{i:circle-check}}</div><h1 style="margin:6px 0">이제 타셔도 돼요</h1><p class="p">${PLATE}</p></div>`,
+      actions:`<div class="stack"><button class="btn primary" onclick="go('ride')">탔어요</button></div>`});
+  },
+  ride(){
+    S.voice=null;let p=0;S.warned=false;
+    S.say='출발했어요. 곧 도착하면 알려 드릴게요.';
+    every(500,()=>{
+      p=Math.min(1,p+0.05);drawMap({mode:'ride',p});
+      const e=$('#rtip');
+      if(p>=.75&&e&&!S.warned){S.warned=true;e.innerHTML='곧 도착해요. 소지품을 챙기세요.<br>차가 완전히 멈추면 내리세요.'+(S.pay==='cash'?'<br>요금은 내릴 때 직접 결제해 주세요.':'');speak('곧 도착해요. 소지품을 챙기세요. 차가 완전히 멈추면 내리세요.'+(S.pay==='cash'?' 요금은 내릴 때 직접 결제해 주세요.':''))}
+      if(p>=1){clearTimers();go('arrive')}
+    });
+    return mapView({back:false,map:{mode:'ride',p:0},body:`<div class="eta w">${destOf().name} 가는 중</div><p class="p" id="rtip" style="font-weight:800;color:var(--ink)">편안히 가세요</p>`,
+      actions:`<div class="stack"><button class="btn line sm" onclick="go('arrive')">(시연) 바로 도착</button></div>`});
+  },
+  arrive(){
+    if(!S.logged){S.log.push({d:'오늘',n:destOf().name});S.logged=true;S.stampCount=S.log.length}S.voice=null;
+    S.say=`${destOf().name}에 도착했어요. 혼자서 잘 오셨어요!`;
+    return mapView({back:false,map:{mode:'arrived'},body:`
+      <div style="text-align:center"><div class="bigic">{{i:circle-check}}</div><h1>${destOf().name}에 도착했어요</h1><p class="p" style="font-weight:800;color:var(--ink)">혼자서 잘 오셨어요!</p>${S.byFamily?famMsg('arrive')+`<p class="hint" style="margin:0 0 6px">${S.family.name}에게 도착을 알렸어요</p>`:''}
+      <div class="card" style="margin:12px 0 0"><p class="p">이번 달 <b style="color:var(--ink)">${S.stampCount}번째</b> 외출이에요</p><div class="stamps">${'{{i:map-pin}}'.repeat(Math.min(S.stampCount,8))}</div></div></div>`,
+      actions:`<div class="stack"><button class="btn primary" onclick="go('home')">끝내기</button></div><button class="linkbtn" onclick="go('mylog')">내 외출 보기</button>`});
+  },
+  mylog(){
+    S.say=`이번 달 ${S.log.length}번 다녀오셨어요.`;S.voice=null;
+    return pageView({back:'home',body:`<h1>내 외출</h1>
+      <div class="card" style="text-align:center"><p class="p">이번 달</p><p style="font-size:56px;font-weight:800;margin:0;color:var(--blue)">${S.log.length}번</p><div class="stamps">${'{{i:map-pin}}'.repeat(Math.min(S.log.length,8))}</div></div>
+      <div style="margin-top:8px">${S.log.slice().reverse().map(l=>`<div class="lg"><span class="d">${l.d}</span><span class="nm">${l.n}</span><span>{{i:circle-check}}</span></div>`).join('')}</div>
+      <p class="hint">다녀온 곳을 기록해요. 포인트나 쿠폰은 없어요.</p>`,
+      actions:`<div class="stack"><button class="btn primary" onclick="go('home')">닫기</button></div>`});
+  },
+  cancelAsk(){
+    S.say='택시를 취소할까요?';S.voice={yes:()=>go('cancelled'),no:()=>go(S.prevForCancel||'wait')};
+    return mapView({back:false,map:{mode:'overview'},body:`<h1>택시를 취소할까요?</h1><p class="p">취소 수수료는 실제 정책을 확인해야 해요 (시연).</p>`,
+      actions:oxHtml('취소할게요','계속할게요',"go('cancelled')","go(S.prevForCancel||'wait')")});
+  },
+  cancelled(){
+    S.say='택시를 취소했어요.';S.voice=null;
+    return mapView({back:false,map:{mode:'overview'},body:`<h1>택시를 취소했어요</h1>`,actions:`<div class="stack"><button class="btn primary" onclick="go('home')">처음으로</button></div>`});
+  },
+  phone(){
+    S.say='02-114로 전화해서 택시를 부를까요?';S.voice={yes:()=>toast('시연이라 전화는 걸리지 않아요'),no:()=>go('home')};
+    return pageView({back:'home',body:`<h1>전화로 부를까요?</h1><div class="card"><p class="p"><b style="color:var(--ink)">02-114</b>로 전화해서 출발지와 가는 곳을 말하면 상담원이 택시를 대신 불러 줘요.</p><p class="hint">매일 오전 8시~오후 7시 · 요금은 내릴 때 직접 결제 (보도 기준, 실제 확인 필요)</p></div>`,
+      actions:`<a class="btn primary" href="tel:021140" onclick="event.preventDefault();toast('시연이라 전화는 걸리지 않아요')">{{i:phone}} 전화 연결</a><button class="btn line" onclick="go('home')">그만할래요</button>`});
+  },
+
+  /* ===== 보호자 ===== */
+  /* ===== 가족이 불렀을 때 ===== */
+  ghub(){
+    S.voice=null;S.say='';
+    return pageView({back:'home',guardian:true,body:`<h1>어르신 돌봄</h1>
+      <div class="card"><p class="p"><b style="color:var(--ink)">김정성 어르신</b> · 이지모드 켜짐</p></div>
+      <button class="card1" onclick="go('gcall')"><span class="em">{{i:car-taxi-front}}</span><span class="nm">대신 불러주기</span></button>
+      <button class="card1" onclick="go('g2')"><span class="em">{{i:map-pin}}</span><span class="nm">자주 가는 곳</span></button>
+      <button class="card1" onclick="go('g3')"><span class="em">{{i:settings}}</span><span class="nm">결제·알림</span></button>
+      <button class="card1" onclick="go('g1')"><span class="em">{{i:lock}}</span><span class="nm">이지모드 켜기·잠금</span></button>`,actions:``});
+  },
+  gcall(){
+    S.voice=null;S.say='';
+    const p=S.places.find(x=>x.id===S.gc.dest)||S.places[0];
+    const pays=[['card','어르신 카드'],['mine','내 카드'],['cash','직접 결제']];
+    return pageView({back:'ghub',guardian:true,body:`<h1>대신 불러주기</h1>
+      <div class="l1"><span class="k">어르신</span><span class="v">김정성 어르신</span></div>
+      <div class="l1"><span class="k">출발</span><span class="v">우리 집</span></div>
+      <div class="l1"><span class="k">예상 요금</span><span class="v">${PRICE[p.id]||'약 6,000원'}</span></div>
+      <p class="p" style="margin:12px 0 6px;font-weight:800;color:var(--ink)">어디로 갈까요?</p>
+      ${S.places.map(q=>`<button class="card1 ${q.id===S.gc.dest?'sel':''}" onclick="S.gc.dest='${q.id}';go('gcall')"><span class="em">${q.em}</span><span class="nm">${q.name}</span><span class="tag">${q.id===S.gc.dest?'선택':q.tag}</span></button>`).join('')}
+      <p class="p" style="margin:12px 0 6px;font-weight:800;color:var(--ink)">결제</p>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${pays.map(([k,l])=>`<button class="btn sm ${S.gc.pay===k?'sel':''}" style="font-size:clamp(15px,4.6cqw,19px);padding:6px" onclick="S.gc.pay='${k}';go('gcall')">${l}</button>`).join('')}</div>
+      <p class="p" style="margin:12px 0 6px;font-weight:800;color:var(--ink)">한마디 남기기</p>
+      <div class="chiprow">${MSGS.map((m,i)=>`<button class="chipbtn ${S.gc.preset===i?'sel':''}" onclick="S.gc.preset=${i};go('gcall')">${m.label}</button>`).join('')}<button class="chipbtn ${S.gc.rec?'sel':''}" onclick="recMsg()">{{i:mic}} ${S.gc.rec?'녹음됨':'직접 녹음'}</button></div>
+      ${famMsg('call')}
+      <p class="hint" style="margin-top:0">AI가 만든 목소리가 아니라 가족이 직접 녹음한 목소리만 쓰고, 어르신 폰 안에서만 재생돼요.</p>
+      <p class="hint">어르신 폰에 알림이 가요. 어르신이 확인해야 택시가 오고, 어르신은 언제든 취소할 수 있어요. ${S.gc.pay==='mine'?'보호자 카드 결제는 카카오 결제 정책 확인이 필요해요.':''}</p>`,
+      actions:`<button class="btn primary" onclick="sendFamily()">{{i:car-taxi-front}} ${p.name} 택시 불러주기</button>`});
+  },
+  gtrack(){
+    S.voice=null;S.say='';let k=1;
+    const steps=['요청을 보냈어요','어르신이 확인했어요','택시가 정해졌어요','택시가 오고 있어요','어르신이 탔어요','도착했어요'];
+    const etas=['어르신 확인을 기다려요','택시를 부르는 중이에요','택시가 정해졌어요','약 2분 뒤 도착해요','이동 중이에요','도착했어요'];
+    const draw=()=>{
+      const tl=$('#tl'),e=$('#geta');if(!tl)return;
+      tl.innerHTML=icons(steps.map((t,i)=>`<div class="tl ${i+1<k?'':(i+1===k?'cur':'todo')}"><span>${i+1<k?'{{i:circle-check}}':(i+1===k?'{{i:loader}}':'{{i:circle}}')}</span><span>${t}</span></div>`).join(''));
+      e.textContent=etas[k-1];
+      drawMap(k<=2?{mode:'overview'}:k<=4?{mode:'wait',p:(k-2)/3}:k===5?{mode:'ride',p:.4}:{mode:'arrived'});
+    };
+    every(2200,()=>{ if(k<6){k++;draw(); if(k===6)toast('카카오톡: 어르신이 병원에 도착했어요')} else clearTimers() });
+    after(60,draw);
+    return mapView({back:'ghub',guardian:true,map:{mode:'overview'},body:`<div class="eta" id="geta">어르신 확인을 기다려요</div><div id="tl"></div>`,
+      actions:`<div class="stack"><button class="btn sm line" onclick="toast('시연이라 전화는 걸리지 않아요')">{{i:phone}} 어르신께 전화</button><button class="btn sm primary" onclick="S.byFamily=true;S.dest=S.gc.dest;go('famIn')">(시연) 어르신 화면 보기</button><button class="btn danger sm" onclick="toast('요청을 취소했어요');go('ghub')">요청 취소</button></div>`});
+  },
+  famIn(){
+    S.byFamily=true;S.dest=S.gc.dest||S.dest;S.from='home';S.pay=S.gc.pay==='cash'?'cash':'card';
+    const p=destOf();const pay=S.pay==='card'?(S.gc.pay==='mine'?'가족이 결제':'등록한 카드'):'내릴 때 직접 결제';
+    S.say=`${S.family.rel} ${S.family.name}가 ${p.name} 가는 택시를 불러줬어요. 타실 거예요?`;
+    S.voice={yes:()=>go('car'),no:()=>go('famDecline')};
+    return mapView({back:false,map:{mode:'route'},body:`
+      <h1>${S.family.rel} ${S.family.name}가<br>택시를 불러줬어요</h1>
+      ${famMsg('call')}
+      <div class="l1 big"><span class="k">도착</span><span class="v">${p.name}</span></div>
+      <div class="l1"><span class="k">결제</span><span class="v">${pay}</span></div>
+      <p class="hint">타고 싶지 않으면 “안 갈래요”를 눌러요</p>`,
+      actions:oxHtml('탈게요','안 갈래요',"go('car')","go('famDecline')")+`<div class="stack">${voiceBtn()}<button class="btn sm line" onclick="toast('시연이라 전화는 걸리지 않아요')">{{i:phone}} ${S.family.name}에게 전화</button></div>`});
+  },
+  famDecline(){
+    S.say=`택시를 취소했어요. ${S.family.name}에게 알려 줄게요.`;S.voice=null;
+    return mapView({back:false,map:{mode:'overview'},body:`<h1>택시를 취소했어요</h1><p class="p">${S.family.name}에게 알려 줄게요.</p>`,actions:`<div class="stack"><button class="btn primary" onclick="go('home')">처음으로</button></div>`});
+  },
+
+  g1(opt){
+    const step=(opt&&opt.step)||1;S.voice=null;S.say='';
+    if(step===1)return pageView({back:'ghub',guardian:true,body:`<h1>어르신이 쓰기 쉽게<br>화면을 바꿔요</h1><div class="card"><p class="p">· 큰 글씨, 큰 버튼<br>· 자주 가는 곳을 누르면 끝<br>· 결제는 미리 정한 대로<br>· 언제든 어르신이 끌 수 있어요</p></div>`,actions:`<button class="btn primary" onclick="go('g1',{step:2})">다음</button>`});
+    if(step===2)return pageView({back:'g1',guardian:true,body:`<h1>어르신께 읽어 드리세요</h1><div class="card"><p class="p" style="color:var(--ink)">이지모드를 켜면 택시 화면이 더 단순해져요. 알림은 어르신이 정한 것만 가족에게 가요. 싫으면 언제든 끌 수 있어요.</p></div><p class="hint">동의는 보호자가 대신 누르지 않고, 어르신이 직접 눌러요.</p>`,
+      actions:oxHtml('켤게요','아니요',"go('g1',{step:3})","go('home')")});
+    return pageView({back:'g1',guardian:true,body:`<h1>보호자 잠금 번호</h1><p class="p">설정을 바꿀 때 쓰는 4자리 번호예요</p><div class="dots" id="dots">${[0,1,2,3].map(i=>`<i class="${i<S.pin.length?'on':''}"></i>`).join('')}</div>
+      <div class="pin">${[1,2,3,4,5,6,7,8,9,'지움',0,'확인'].map(k=>`<button class="btn" onclick="pinKey('${k}')">${k}</button>`).join('')}</div>`});
+  },
+  g2(){
+    S.voice=null;S.say='';
+    return pageView({back:'ghub',guardian:true,body:`<h1>자주 가는 곳</h1>
+      ${S.places.map((p,i)=>`<div class="place"><span class="em">${p.em}</span><span class="nm">${p.name}</span><span class="al">부르는 이름: ${p.alias}</span><button class="rm" aria-label="삭제" onclick="delPlace(${i})">{{i:trash-2}}</button></div>`).join('')}
+      ${S.places.length<4?`<div class="card"><label class="inl"><span>장소 이름</span><input id="pn" placeholder="예: 동네 내과"></label>
+        <label class="inl"><span>부르는 이름</span><input id="pa" placeholder="예: 역전 병원"></label>
+        <button class="btn sm" onclick="addPlace()">＋ 장소 추가</button></div>`:'<p class="hint">4개까지 둘 수 있어요</p>'}
+      <div class="card"><label class="inl"><span>타는 곳</span><input id="hs" value="${S.homeSpot}" onchange="S.homeSpot=this.value"></label><p class="hint" style="margin:0">정확하게 적어 주세요 · 예: ○○아파트 101동 앞</p></div>`,
+      actions:`<button class="btn primary" onclick="toast('저장했어요');go('home')">저장</button>`});
+  },
+  g3(){
+    S.voice=null;S.say='';
+    const T=(k,l,on)=>`<div class="tg"><span>${l}</span><button class="sw ${on?'on':''}" aria-label="${l}" onclick="flip('${k}')"></button></div>`;
+    return pageView({back:'ghub',guardian:true,body:`<h1>결제·알림</h1>
+      <div class="card"><p class="p" style="font-weight:800;color:var(--ink)">결제</p>${T('card','등록한 카드로 자동 결제',S.card)}<p class="hint">끄면 “내릴 때 직접 결제”로 시작해요. 카드번호는 이지모드가 받지 않고 카카오 결제를 그대로 써요.</p></div>
+      <div class="card"><p class="p" style="font-weight:800;color:var(--ink)">전화로 부르기</p>${T('phoneBtn','실패했을 때 전화(02-114) 안내',S.phoneBtn)}<p class="hint">홈에는 나오지 않고, 택시 연결이 실패했을 때만 보여요. 02-114는 KT is 상담원이 운영하는 별도 채널이에요.</p></div>
+      <div class="card"><p class="p" style="font-weight:800;color:var(--ink)">가족이 받을 알림</p>
+        ${T('n_call','호출했을 때',S.notify.call)}${T('n_ride','탔을 때',S.notify.ride)}${T('n_arrive','도착했을 때',S.notify.arrive)}${T('n_cancel','취소·실패했을 때',S.notify.cancel)}
+        <p class="hint">어르신이 동의했고, 어르신이 언제든 끌 수 있어요.</p></div>`,
+      actions:`<button class="btn primary" onclick="go('home')">완료</button>`});
+  },
+  gmsg(){
+    S.voice=null;S.say='';
+    return pageView({back:'ghub',guardian:true,body:`<h1>가족에게 가는 알림</h1>
+      <div class="card" style="background:#FEE500;border:0"><p style="font-size:16px;color:#444">카카오톡 알림 (예시)</p><p class="p" style="color:#111;font-weight:800;margin-top:6px">어머니가 택시를 불렀어요 {{i:car-taxi-front}}<br>행복대학병원 · 도착 예정 3분</p></div>
+      <p class="hint">호출·탑승·도착·취소 때 보호자가 선택한 알림만 가요.</p>`,actions:`<button class="btn" onclick="go('home')">닫기</button>`});
+  }
+};
+
+/* ===== 동작 ===== */
+function go(id,opt){render(id,opt)}
+function render(id,opt){
+  clearTimers();S.cur=id;S.opt=opt;
+  screenEl.innerHTML=icons(SCREENS[id](opt));
+  const sh=$('#sheet');if(sh)sh.scrollTop=0;
+  speak(S.say);
+  document.querySelectorAll('#tabs button[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===id));
+  updateApi(id);
+}
+function askCancel(){S.prevForCancel=S.cur;go('cancelAsk')}
+function pickCustom(v,dlg){
+  v=(v||'').trim();
+  if(!v){toast('가고 싶은 곳을 적어 주세요');return}
+  S.places=S.places.filter(p=>p.tag!=='직접 입력');
+  const id='c'+Date.now();
+  S.places.push({id,em:'{{i:map-pin}}',name:v,alias:v,tag:'직접 입력'});
+  if(dlg)dlg.remove();
+  pickDest(id);
+}
+function pickDest(id){S.byFamily=false;S.dest=id;S.from='home';S.pay=S.card?'card':'cash';go('confirm')}
+function famMsg(k){
+  const t=msgOf(k);
+  return `<div class="msg"><div class="ph" aria-hidden="true">${S.family.face}</div><div class="tx"><b>${S.family.name} · ${S.family.rel} · {{i:mic}} 직접 녹음</b><span>“${t}”</span></div><button class="play" aria-label="${S.family.name} 메시지 듣기" onclick="playMsg('${k}')">{{i:play}}</button></div>`;
+}
+function playMsg(k){
+  speak(msgOf(k),true);
+  toast('시연: 실제로는 가족이 녹음한 목소리가 재생돼요');
+}
+function recMsg(){S.gc.rec=!S.gc.rec;toast(S.gc.rec?'녹음했어요 (예시 4초)':'녹음을 지웠어요');go('gcall')}
+function startCall(){go('calling')}
+function sendFamily(){S.byFamily=true;S.dest=S.gc.dest;S.pay=S.gc.pay==='cash'?'cash':'card';go('gtrack')}
+function editSheet(kind){
+  const d=document.createElement('div');d.className='dlg';
+  const done=`this.closest('.dlg').remove();`;
+  let body='';
+  if(kind==='dest')body=`<h1>어디로 갈까요?</h1>${S.places.map(p=>`<button class="btn" onclick="S.dest='${p.id}';${done}go('confirm')">${p.em} ${p.name}</button>`).join('')}<form class="inl" style="margin:0" onsubmit="event.preventDefault();pickCustom(this.q.value,this.closest('.dlg'))"><span>직접 입력</span><input name="q" autocomplete="off" placeholder="가고 싶은 곳"><button type="submit" style="font-size:22px;font-weight:800;color:#0A66F0;padding:12px 4px">확인</button></form>`;
+  else if(kind==='from')body=`<h1>어디서 탈까요?</h1><button class="btn" onclick="S.from='home';${done}go('confirm')">{{i:house}} 우리 집 · ${S.homeSpot}</button><button class="btn" onclick="S.from='gps';${done}go('confirm')">{{i:map-pin}} 지금 있는 곳</button>`;
+  else if(kind==='pay')body=`<h1>어떻게 낼까요?</h1>${S.card?`<button class="btn" onclick="S.pay='card';${done}go('confirm')">{{i:credit-card}} 등록한 카드</button>`:''}<button class="btn" onclick="S.pay='cash';${done}go('confirm')">{{i:banknote}} 내릴 때 직접 결제</button>`;
+  else body=`<h1>요금은 예시예요</h1><p class="p">실제 요금은 달라질 수 있어요.</p>`;
+  d.innerHTML=icons(`<div class="in">${body}<button class="btn line sm" onclick="this.closest('.dlg').remove()">닫기</button></div>`);
+  screenEl.append(d);
+}
+function pinKey(k){
+  if(k==='지움')S.pin=S.pin.slice(0,-1);
+  else if(k==='확인'){if(S.pin.length===4){toast('이지모드를 켰어요');go('home')}else toast('4자리를 눌러 주세요');return}
+  else if(S.pin.length<4)S.pin+=k;
+  $('#dots').innerHTML=[0,1,2,3].map(i=>`<i class="${i<S.pin.length?'on':''}"></i>`).join('');
+}
+function addPlace(){
+  const n=$('#pn').value.trim(),a=$('#pa').value.trim();
+  if(!n){toast('장소 이름을 적어 주세요');return}
+  S.places.push({id:'p'+Date.now(),em:'{{i:map-pin}}',name:n,alias:a||n,tag:'등록한 곳'});go('g2');
+}
+function delPlace(i){S.places.splice(i,1);go('g2')}
+function flip(k){
+  if(k==='card')S.card=!S.card;else if(k==='phoneBtn')S.phoneBtn=!S.phoneBtn;else{const key=k.slice(2);S.notify[key]=!S.notify[key]}
+  go('g3');
+}
+
+/* ===== 사이드 패널 ===== */
+const NAV=[
+  ['home','1 홈','장소(즐겨찾기) 조회 · 주소 변환 · 근처 택시 · 음성 인식(STT)·말뜻 이해(LLM)·음성 읽기(TTS)'],
+  ['confirm','2 확인 1장','요금 추정 · 결제수단 조회 · 현재 위치 · 경로 지도(지도 SDK) · 음성(네/아니요)'],
+  ['calling','3 호출 중','택시 호출(Dispatch) · 호출 취소 · 호출 상태 실시간 수신(푸시/WebSocket)'],
+  ['car','4 차량 카드','배차 결과(차종·차량번호·기사·차량 사진)'],
+  ['wait','5 대기 지도','택시 실시간 위치 · 도착예정시간(ETA) · 지도 SDK(마커·경로)'],
+  ['board1','6 탑승 확인','도착·탑승 이벤트 · 차량번호 비교 · 음성 확인'],
+  ['ride','탑승 중','주행 위치 스트림 · 목적지 근접 이벤트(하차 안내)'],
+  ['arrive','7 도착','운행 완료 이벤트 · 이용 기록(스탬프) 저장 · 결제 완료 확인'],
+  ['mylog','내 외출 기록','이용 기록 조회 · 스탬프 집계(자체 DB, 금전 보상 없음)'],
+  ['phone','02-114(실패 시 보조)','tel 연결 · 기존 02-114 채널과 별개(홈에는 노출하지 않음, 보호자가 켠 경우 호출 실패 화면에서만)'],
+  ['ghub','보호자 홈','보호자 앱 진입(카카오 T 보호자/가족 모드) · 어르신 연결 상태 조회'],
+  ['gcall','11 대신 불러주기','보호자가 호출(Dispatch on behalf) · 어르신 동의/확인 요청 푸시 · 결제 주체 선택(결제 정책 협의) · 음성 녹음 업로드(마이크, 파일 저장)'],
+  ['gtrack','12 호출 진행','호출 상태 실시간 수신 · 택시 위치/ETA · 카카오톡 알림톡'],
+  ['famIn','13 가족이 불렀어요','푸시 수신 · 어르신 확인/거절 응답 API · 거절 시 보호자 알림 · 가족 메시지(사진·녹음 파일) 저장·재생 스토리지'],
+  ['g1','8 켜기·잠금','카카오 계정 인증 · 보호자-어르신 연결 · 동의 기록 저장'],
+  ['g2','9 장소 등록','장소 검색 · 주소 변환 · 즐겨찾기 쓰기'],
+  ['g3','10 결제·알림','결제수단 목록 · 카카오톡 알림톡 · 알림 설정 저장'],
+  ['gmsg','알림 예시','카카오톡 알림톡 발송'],
+  ['cancelAsk','취소 확인','호출 취소 · 취소 수수료 조회']
+];
+(function(){
+  $('#tabs').innerHTML=NAV.map(([id,l])=>`<button data-s="${id}" onclick="go('${id}')">${l}</button>`).join('');
+  const f=document.createElement('button');f.textContent='호출 실패 시연';f.onclick=()=>{S.fail=true;go('calling')};$('#tabs').append(f);
+})();
+function updateApi(id){
+  const hit=NAV.find(n=>n[0]===id);
+  $('#apiBox').innerHTML=hit?`<b>${hit[1]} · 필요한 API(가정)</b>${hit[2]}`:'<b>보조 화면</b>이어지는 화면의 API를 함께 봐 주세요.';
+}
+document.querySelector('.side').innerHTML=icons(document.querySelector('.side').innerHTML);
+render('home');
+</script>
+</body>
+</html>

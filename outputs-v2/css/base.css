@@ -30,6 +30,8 @@ header nav{display:flex;gap:28px;font-size:14px}header nav a{color:#b3bdce}heade
 .project-index{padding:90px 9%;background:var(--bg);border-top:1px solid var(--line);scroll-margin-top:80px}
 .project-index h2{font-size:clamp(28px,3.4vw,44px);margin:12px 0}
 .project-list{margin-top:36px}
+.project-group{margin:44px 0 4px;font-size:13px;font-weight:600;letter-spacing:.12em;color:#c9b98a}
+.project-group:first-child{margin-top:0}
 .project-card{display:flex;align-items:center;justify-content:space-between;gap:32px;padding:28px 0;border-top:1px solid var(--line)}
 .project-card h3{font-size:24px;margin:8px 0}.project-card p{max-width:720px;margin:0;font-size:14px}
 .project-card .more-btn{flex-shrink:0}
@@ -70,3 +72,6 @@ footer{padding:25px 5% 90px;border-top:1px solid var(--line);display:flex;justif
 .contact-link svg{flex-shrink:0;width:16px;height:16px}.contact-link .i-github{fill:currentColor;stroke:none;width:18px;height:18px}.contact-link .i-link{width:14px;height:14px;opacity:.7}
 .contact-link:hover span{text-decoration:underline;text-underline-offset:4px}
 @media (max-width:760px){.lab-list{margin-top:16px;min-width:0}}
+/* 이름이 길어져(PARKMINYOUNG) 좁은 화면에서 메뉴와 붙지 않게 */
+@media(max-width:480px){.brand{font-size:15px;letter-spacing:.02em}}
+@media(max-width:360px){.brand{font-size:13px}}

@@ -27,10 +27,10 @@ PF.createProfile = () => {
   contact.href = '#contact';
   actions.append(contact);
 
-  /* 오른쪽: 북극성과 그 둘레를 도는 다섯 프로젝트 */
+  /* 오른쪽: 북극성과 그 둘레를 도는 메인 프로젝트 다섯 (북두칠성) */
   const visual = el('div', 'slide-visual polaris-visual');
   const orbit = el('div', 'polaris-orbit');
-  PF.order.forEach((key, i) => {
+  PF.groups[0].items.forEach((key, i) => {
     const link = el('a', 'satellite');
     link.href = `#${key}`;
     link.setAttribute('aria-label', `${PF.projects[key].title} 프로젝트로 이동`);

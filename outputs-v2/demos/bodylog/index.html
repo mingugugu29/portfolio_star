@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BodyLog In App MVP</title>
+<style>
+:root{
+  --host:#2F6BDE;--host-soft:#EAF1FD;--host-ink:#173A7A;
+  --ink:#0B0B0A;--soft:#6B6B66;--faint:#9B9B95;--line:#E2E2DE;--ground:#F4F4F2;--surface:#fff;
+  --ok:#1F7A4D;--ok-soft:#E6F4EC;--warn:#9A5B00;--warn-soft:#FFF4E0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#D9D9D5;color:var(--ink);font:15px/1.5 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;display:flex;justify-content:center;align-items:center;gap:32px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.phone{width:390px;height:844px;background:var(--ground);position:relative;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.25);border-radius:36px}
+@media(max-width:440px){body{display:block;background:var(--ground)}.phone{width:100%;height:100vh;border-radius:0;box-shadow:none}.rail{display:none}}
+.shot body{display:block;background:var(--ground)}.shot .rail{display:none}.shot .phone{width:390px;height:844px;border-radius:0;box-shadow:none}
+.rail{display:flex;flex-direction:column;gap:6px;width:200px}
+.rail b{font-size:12px;letter-spacing:.1em;color:#55554f;margin-bottom:6px}
+.rail button{text-align:left;padding:8px 12px;border-radius:8px;background:#fff;font-size:13px}
+.rail button.on{background:var(--ink);color:#fff}
+/* status + headers */
+.status{height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:14px;font-weight:700;background:inherit;flex:none}
+.hhead{display:flex;align-items:center;gap:10px;padding:8px 18px 12px;flex:none}
+.hhead h1{font-size:17px;font-weight:700;flex:1}
+.back{width:28px;height:28px;display:grid;place-items:center;font-size:20px}
+.mod{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--ink);color:#fff}
+.body{flex:1;overflow:auto;padding:4px 18px 18px}
+.foot{padding:12px 18px 28px;flex:none;background:var(--ground);display:flex;flex-direction:column;gap:8px}
+.btn{height:52px;border-radius:14px;font-weight:700;font-size:16px;width:100%}
+.btn.pri{background:var(--ink);color:#fff}
+.btn.host{background:var(--host);color:#fff}
+.btn.sec{background:#fff;border:1px solid var(--line)}
+.btn.txt{height:36px;font-size:14px;color:var(--soft);font-weight:400}
+.card{background:var(--surface);border-radius:16px;padding:16px;margin-bottom:12px;border:1px solid var(--line)}
+.lbl{font-size:12px;color:var(--soft);font-weight:700;letter-spacing:.02em}
+.note{font-size:12.5px;color:var(--soft);line-height:1.55}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--ground);color:var(--soft)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+h2{font-size:22px;line-height:1.35;margin:6px 0 8px}
+.tabbar{display:flex;justify-content:space-around;padding:10px 0 26px;background:#fff;border-top:1px solid var(--line);flex:none;font-size:11px;color:var(--faint)}
+.tabbar span{display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabbar i{width:22px;height:22px;border-radius:6px;background:#E4E4E1;display:block}
+.tabbar .on{color:var(--host)}.tabbar .on i{background:var(--host)}
+.host-bg{background:#fff}
+/* chat */
+.msgs{display:flex;flex-direction:column;gap:10px}
+.b{max-width:80%;padding:10px 14px;border-radius:18px;font-size:15px}
+.b.bot{background:#fff;border:1px solid var(--line);border-top-left-radius:6px;align-self:flex-start}
+.b.me{background:var(--ink);color:#fff;border-top-right-radius:6px;align-self:flex-end}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:7px 12px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:13.5px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.steps{display:flex;gap:6px;margin:2px 0 14px}
+.steps span{flex:1;font-size:11px;text-align:center;padding:5px 0;border-radius:8px;background:#fff;color:var(--faint);border:1px solid var(--line)}
+.steps .done{background:var(--ink);color:#fff;border-color:var(--ink)}
+.steps .now{border-color:var(--ink);color:var(--ink);font-weight:700}
+.input{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 6px 6px 16px}
+.input span{flex:1;color:var(--faint)}
+.send{width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center}
+/* fields */
+.row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .k{font-size:12.5px;color:var(--soft);width:72px;flex:none;padding-top:1px}
+.row .v{flex:1;font-size:15px}
+.row .e{font-size:12.5px;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
+.raw{background:var(--ground);border-radius:10px;padding:10px 12px;font-size:13px;color:#3b3b37;margin-top:8px}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.chk:last-child{border-bottom:0}
+.box{width:22px;height:22px;border-radius:6px;border:2px solid #BDBDB7;flex:none;display:grid;place-items:center;font-size:13px;color:#fff;margin-top:1px}
+.box.on{background:var(--ink);border-color:var(--ink)}
+.tl{position:relative;padding-left:18px}
+.tl:before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl div{position:relative;padding:6px 0}
+.tl div:before{content:"";position:absolute;left:-17px;top:13px;width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.tl div.empty:before{background:#fff;border:2px dashed #BDBDB7}
+.tl b{font-size:12.5px;color:var(--soft);display:block}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .dow{font-size:11px;color:var(--faint);padding-bottom:4px}
+.d small{white-space:nowrap;letter-spacing:-.3px}
+.tight .chk{padding:8px 0}.tight .tl div{padding:3px 0}
+.d{height:60px;border-radius:10px;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:5px;gap:2px;background:#fff}
+.d.none{background:transparent;border:1px dashed #CFCFCA;color:var(--faint)}
+.d.future{background:transparent;color:#C6C6C1}
+.d.sel{outline:2px solid var(--ink)}
+.d small{font-size:9.5px;color:var(--soft)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 14px;font-size:12px;color:var(--soft);margin-top:12px}
+.legend span{display:flex;align-items:center;gap:4px}
+.sheet-dim{position:absolute;inset:0;background:rgba(0,0,0,.42);display:flex;align-items:flex-end;z-index:5}
+.sheet{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:10px 20px 28px}
+.grab{width:40px;height:5px;border-radius:9px;background:#DDD;margin:0 auto 14px}
+.big-ok{width:64px;height:64px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;font-size:30px;font-weight:700;margin:18px auto 12px}
+.stat{display:flex;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.stat:last-child{border-bottom:0}
+.dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.dot.ok{background:var(--ok-soft);color:var(--ok)}
+.dot.mute{background:var(--ground);color:var(--faint)}
+.entry{display:flex;gap:14px;align-items:center;background:var(--ink);color:#fff;border-radius:16px;padding:16px}
+.entry .ico{width:44px;height:44px;border-radius:12px;background:#2a2a28;display:grid;place-items:center}
+.svc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.svc div{background:var(--host-soft);border-radius:16px;padding:16px;height:96px;color:var(--host-ink);font-weight:700}
+.svc small{display:block;font-weight:400;font-size:12px;color:#4d6aa3;margin-top:4px}
+textarea{width:100%;height:110px;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;resize:none;color:var(--faint);background:#fff}
+.banner{display:flex;gap:12px;align-items:center;border:1.5px solid var(--ink);border-radius:14px;padding:14px;background:#fff;margin:12px 0}
+.prog{height:4px;background:#E4E4E1;border-radius:9px;margin:0 0 16px}
+.prog i{display:block;height:100%;width:50%;background:var(--host);border-radius:9px}
+</style>
+<style>/* 포트폴리오 3D 폰 화면 안에 넣는 판: 화면 목록을 숨기고 폰 화면만 꽉 채운다 */
+body{display:block!important;margin:0!important;padding:0!important;background:var(--ground)!important}
+.rail{display:none!important}
+.phone{width:100%!important;height:100vh!important;border-radius:0!important;box-shadow:none!important;margin:0!important}
+</style>
+</head>
+<body>
+<nav class="rail" id="rail"><b>SCREENS · P0</b></nav>
+<div class="phone" id="phone"></div>
+
+<script>
+// 날씨 아이콘: 사용자의 주관적 컨디션 표현. 항상 텍스트와 함께 쓴다.
+const WX = {
+  '맑음':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  '구름':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/></svg>',
+  '비':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 14h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 5.5 4.3 4.3 0 0 0 7 14z"/><path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3"/></svg>',
+  '없음':'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12l4 4 10-10"/></svg>'
+};
+const status = bg => `<div class="status" style="background:${bg||'inherit'}"><span>9:41</span><span>●●● ▮</span></div>`;
+const modHead = (title, back=true) => `<div class="hhead">${back?'<button class="back" onclick="prev()">‹</button>':''}<h1>${title}</h1><span class="mod">BodyLog</span></div>`;
+
+const screens = [
+{ id:'host-home', name:'1. 호스트 홈 진입 카드', html:()=>`
+  <div style="background:#fff;display:flex;flex-direction:column;height:100%">
+  ${status('#fff')}
+  <div class="hhead"><h1 style="font-size:20px">진료앱 <span class="tag">가상 호스트</span></h1><span style="font-size:20px">🔔</span></div>
+  <div class="body" style="background:#fff">
+    <p style="font-size:20px;font-weight:700;margin:6px 0 14px">안녕하세요, 지민님</p>
+    <div class="svc"><div>비대면 진료<small>지금 바로 상담</small></div><div>병원 예약<small>가까운 병원 찾기</small></div></div>
+    <button class="entry" style="width:100%;text-align:left" onclick="go('consent')">
+      <span class="ico">${WX['구름'].replace(/18/g,'24')}</span>
+      <span style="flex:1"><b style="font-size:16px">내 몸 기록</b><br><span style="font-size:13px;opacity:.75">20초 대화로 오늘 컨디션 남기기</span></span>
+      <span style="font-size:20px">›</span>
+    </button>
+    <p class="note" style="margin-top:8px">기록은 나만 볼 수 있고, 진료로 보내려면 직접 선택해야 해요.</p>
+    <div class="card" style="margin-top:16px;background:var(--ground);border:0"><div class="lbl">최근 진료</div><p style="margin-top:6px">11.01 · 내과 비대면 진료 완료</p></div>
+  </div>
+  <div class="tabbar"><span class="on"><i></i>홈</span><span><i></i>진료</span><span><i></i>기록</span><span><i></i>MY</span></div>
+  </div>`},
+
+{ id:'intake', name:'2. 진료 신청 중 진입', html:()=>`
+  <div style="background:#fff;display:flex;flex-direction:column;height:100%">
+  ${status('#fff')}
+  <div class="hhead"><button class="back">‹</button><h1>비대면 진료 신청</h1><span class="note">2 / 4</span></div>
+  <div class="body" style="background:#fff">
+    <div class="prog"><i></i></div>
+    <h2>어떤 증상이 있으신가요?</h2>
+    <p class="note">의료진이 진료 전에 확인하는 내용이에요.</p>
+    <button class="banner" style="width:100%;text-align:left" onclick="go('consent')">
+      <span class="mod" style="padding:6px 8px">BodyLog</span>
+      <span style="flex:1"><b>최근 증상 경과 정리하기</b><br><span class="note">대화로 정리하고, 보낼 내용은 직접 고르세요</span></span>
+      <span style="font-size:20px">›</span>
+    </button>
+    <div class="lbl" style="margin:16px 0 8px">또는 직접 입력</div>
+    <textarea readonly>증상, 시작 시점, 불편한 점을 적어 주세요</textarea>
+  </div>
+  <div class="foot" style="background:#fff"><button class="btn host">다음</button></div>
+  </div>`},
+
+{ id:'consent', name:'3. 동의 · 안내', html:()=>`
+  ${status()}${modHead('시작하기 전에')}
+  <div class="body">
+    <h2>내 말로 기록하고,<br>보낼 건 내가 고릅니다</h2>
+    <div class="card">
+      <div class="chk"><span class="dot mute">1</span><div><b>기록은 진료를 대신하지 않아요</b><p class="note">BodyLog는 진단하거나 원인을 추측하지 않아요.</p></div></div>
+      <div class="chk"><span class="dot mute">2</span><div><b>저장만으로는 아무에게도 가지 않아요</b><p class="note">진료 신청서 첨부는 직접 선택한 항목만, 매번 확인 후 보내요.</p></div></div>
+      <div class="chk"><span class="dot mute">3</span><div><b>언제든 고치고 지울 수 있어요</b><p class="note">개별 기록·전체 삭제, 동의 철회가 가능해요.</p></div></div>
+    </div>
+    <div class="card">
+      <div class="chk" style="padding:4px 0"><span class="box on">✓</span><div style="flex:1"><b>[필수] 건강정보 수집·이용 동의</b><p class="note">대화 원문, 정리 항목, 몸 날씨 · 보관: 탈퇴 또는 삭제 시까지 · AI 처리 위탁 업체 안내</p></div><span class="e note" style="text-decoration:underline">보기</span></div>
+    </div>
+  </div>
+  <div class="foot"><button class="btn pri" onclick="go('chat')">동의하고 시작</button><button class="btn txt">동의하지 않고 진료 신청 계속</button></div>`},
+
+{ id:'chat', name:'4. 짧은 대화형 기록', html:()=>`
+  ${status()}${modHead('증상 경과 정리')}
+  <div class="body">
+    <div class="steps"><span class="done">언제부터</span><span class="done">어떤 불편</span><span class="done">변화</span><span class="now">생활 영향</span></div>
+    <div class="msgs">
+      <div class="b bot">언제부터 불편했나요?</div>
+      <div class="b me">3일 전부터 머리가 아팠어</div>
+      <div class="b bot">어떻게 불편했는지 편하게 말해 주세요.</div>
+      <div class="b me">오후마다 지끈거렸는데 오늘은 좀 더 심해</div>
+      <div class="b bot">생활에 영향이 있었나요? 없으면 건너뛰어도 돼요.</div>
+      <div class="chips" style="align-self:flex-end;justify-content:flex-end;max-width:90%">
+        <span class="chip on">일·공부 집중이 어려움</span><span class="chip">잠을 설침</span><span class="chip">특별히 없음</span><span class="chip">건너뛰기</span>
+      </div>
+    </div>
+  </div>
+  <div class="foot">
+    <div class="chips"><span class="chip">기억나지 않음</span><span class="chip">여기까지 정리하기</span></div>
+    <div class="input"><span>직접 입력하기…</span><button class="send" onclick="go('review')">↑</button></div>
+  </div>`},
+
+{ id:'review', name:'5. 기록 확인 · 수정', html:()=>`
+  ${status()}${modHead('정리된 내용 확인')}
+  <div class="body">
+    <p style="margin:2px 0 10px"><span class="tag warn">확인 전</span> <span class="note">내가 한 말에서만 정리했어요. 틀린 부분은 고쳐 주세요.</span></p>
+    <div class="card" style="padding:4px 16px">
+      <div class="row"><span class="k">날짜</span><span class="v">11월 8일 (일)</span><button class="e">수정</button></div>
+      <div class="row"><span class="k">증상 표현</span><span class="v">머리가 아픔, 지끈거림</span><button class="e">수정</button></div>
+      <div class="row"><span class="k">시작 시점</span><span class="v">3일 전부터 (11.05경)</span><button class="e">수정</button></div>
+      <div class="row"><span class="k">변화</span><span class="v">오후마다 → 오늘 더 심해짐</span><button class="e">수정</button></div>
+      <div class="row"><span class="k">생활 영향</span><span class="v">일·공부 집중이 어려움</span><button class="e">수정</button></div>
+      <div class="row"><span class="k">추가 메모</span><span class="v" style="color:var(--faint)">미확인</span><button class="e">추가</button></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">오늘의 몸 날씨 제안</span><button class="e note" style="text-decoration:underline">바꾸기</button></div>
+      <p style="display:flex;gap:6px;align-items:center;font-size:17px;font-weight:700;margin:6px 0 2px">${WX['비']} 비</p>
+      <p class="note">내가 느낀 컨디션을 표현한 것이며, 의학적 심각도를 뜻하지 않아요.</p>
+    </div>
+    <details open class="card"><summary class="lbl" style="cursor:pointer">대화 원문 보기</summary>
+      <div class="raw">“3일 전부터 머리가 아팠어” · “오후마다 지끈거렸는데 오늘은 좀 더 심해” · [일·공부 집중이 어려움]</div></details>
+  </div>
+  <div class="foot"><p class="note" style="text-align:center">저장해도 진료에는 전송되지 않아요</p><button class="btn pri" onclick="go('summary')">확인하고 저장</button></div>`},
+
+{ id:'summary', name:'6. 진료 요약 · 공유 선택', html:()=>`
+  ${status()}${modHead('진료 신청서에 첨부할 요약')}
+  <div class="body tight">
+    <div class="chips" style="margin:2px 0 12px"><span class="chip on">최근 3일</span><span class="chip">7일</span><span class="chip">직접 선택</span></div>
+    <div class="card">
+      <div class="lbl" style="margin-bottom:6px">기록된 사실 · 날짜순</div>
+      <div class="tl">
+        <div><b>11.05 (목)</b>머리가 아프기 시작함 <span class="note">(“3일 전”으로 기억)</span></div>
+        <div class="empty"><b>11.06 – 11.07</b><span style="color:var(--faint)">기록 없음</span></div>
+        <div><b>11.08 (일)</b>오후마다 지끈거림, 오늘 더 심해짐 · 집중 어려움</div>
+      </div>
+    </div>
+    <div class="card" style="padding:4px 16px">
+      <div class="chk"><span class="box on">✓</span><div style="flex:1"><b>증상 · 시작 시점</b><p class="note">머리가 아픔 · 11.05경부터</p></div></div>
+      <div class="chk"><span class="box on">✓</span><div style="flex:1"><b>변화</b><p class="note">오늘 더 심해짐</p></div></div>
+      <div class="chk"><span class="box on">✓</span><div style="flex:1"><b>생활 영향</b><p class="note">집중이 어려움</p></div></div>
+      <div class="chk"><span class="box"></span><div style="flex:1"><b>몸 날씨</b><p class="note">기본은 보내지 않아요</p></div></div>
+      <div class="chk"><span class="box"></span><div style="flex:1"><b>대화 원문</b><p class="note">기본은 보내지 않아요</p></div></div>
+    </div>
+  </div>
+  <div class="foot"><button class="btn pri" onclick="go('confirm')">선택한 3개 항목 첨부하기</button><button class="btn txt">첨부하지 않고 돌아가기</button></div>`},
+
+{ id:'confirm', name:'7. 첨부 전 재확인', html:()=>screens[5].html() + `
+  <div class="sheet-dim"><div class="sheet">
+    <div class="grab"></div>
+    <h2 style="font-size:20px">이 내용을 보낼까요?</h2>
+    <div style="margin:8px 0 14px">
+      <div class="row"><span class="k">받는 곳</span><span class="v">이번 비대면 진료 신청서 1건</span></div>
+      <div class="row"><span class="k">보내는 것</span><span class="v">증상·시작 시점, 변화, 생활 영향</span></div>
+      <div class="row"><span class="k">보내지 않음</span><span class="v" style="color:var(--soft)">몸 날씨, 대화 원문, 다른 날 기록</span></div>
+      <div class="row"><span class="k">전달 시점</span><span class="v">진료 신청서를 제출할 때</span></div>
+    </div>
+    <p class="note" style="margin-bottom:14px">제출 후 기록을 고쳐도 이미 보낸 요약은 바뀌지 않아요.</p>
+    <button class="btn pri" onclick="go('done')">첨부하기</button>
+    <button class="btn txt" style="width:100%" onclick="go('summary')">다시 고를게요</button>
+  </div></div>`},
+
+{ id:'done', name:'8. 제출 상태 확인', html:()=>`
+  <div style="background:#fff;display:flex;flex-direction:column;height:100%">
+  ${status('#fff')}
+  <div class="hhead"><h1>신청 완료</h1></div>
+  <div class="body" style="background:#fff">
+    <div class="big-ok">✓</div>
+    <h2 style="text-align:center">진료 신청이 접수됐어요</h2>
+    <p class="note" style="text-align:center;margin-bottom:18px">진료 진행은 진료앱 안내에 따라 이어져요.</p>
+    <div class="card" style="padding:4px 16px">
+      <div class="stat"><span class="dot ok">✓</span><div style="flex:1"><b>진료 신청서 제출</b><p class="note">11.08 21:14</p></div><span class="tag ok">완료</span></div>
+      <div class="stat"><span class="dot ok">✓</span><div style="flex:1"><b>BodyLog 요약 첨부</b><p class="note">3개 항목 · 신청서에 포함됨</p></div><span class="tag ok">완료</span></div>
+      <div class="stat"><span class="dot mute">–</span><div style="flex:1"><b>의료진 열람 여부</b><p class="note">이 화면에서는 확인할 수 없어요</p></div></div>
+    </div>
+    <p class="note">첨부에 실패하면 기록은 그대로 남고, 여기서 다시 시도할 수 있어요.</p>
+  </div>
+  <div class="foot" style="background:#fff"><button class="btn sec" onclick="go('summary')">내가 공유한 내용 보기</button><button class="btn host" onclick="go('calendar')">확인</button></div>
+  </div>`},
+
+{ id:'calendar', name:'9. 몸 날씨 캘린더 · 상세', html:()=>{
+  const data = {1:'맑음',3:'없음',5:'구름',8:'비'};
+  let cells = '일월화수목금토'.split('').map(d=>`<span class="dow">${d}</span>`).join('');
+  for(let d=1; d<=30; d++){
+    const w = data[d];
+    if(d>8) cells += `<span class="d future">${d}</span>`;
+    else if(!w) cells += `<span class="d none">${d}<small>미기록</small></span>`;
+    else cells += `<span class="d${d===8?' sel':''}">${d}${WX[w]}<small>${w==='없음'?'증상없음':w}</small></span>`;
+  }
+  return `
+  ${status()}${modHead('내 몸 기록')}
+  <div class="body">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:2px 0 10px"><b style="font-size:18px">2026년 11월</b><span class="note">‹ ›</span></div>
+    <div class="cal">${cells}</div>
+    <div class="legend"><span>${WX['맑음']}맑음</span><span>${WX['구름']}구름</span><span>${WX['비']}비</span><span>${WX['없음']}증상 없음</span><span><i style="width:14px;height:14px;border:1px dashed #BDBDB7;border-radius:4px;display:inline-block"></i>미기록</span></div>
+    <p class="note" style="margin:6px 0 12px">날씨는 내가 느낀 컨디션이며 의학적 심각도가 아니에요.</p>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between"><b>11월 8일 (일)</b><span class="tag ok">확인됨</span></div>
+      <p style="margin:6px 0 4px">머리가 아픔 · 오늘 더 심해짐 · 집중 어려움</p>
+      <div class="raw">“오후마다 지끈거렸는데 오늘은 좀 더 심해”</div>
+      <div style="display:flex;gap:16px;margin-top:10px"><button class="e note" style="text-decoration:underline">수정</button><button class="e note" style="text-decoration:underline" onclick="go('delete')">삭제</button></div>
+    </div>
+  </div>
+  <div class="foot"><button class="btn pri" onclick="go('chat')">오늘 기록 더하기</button></div>`}},
+
+{ id:'delete', name:'10. 기록 삭제', html:()=>`
+  ${status()}${modHead('기록 삭제')}
+  <div class="body">
+    <h2>11월 8일 기록을<br>삭제할까요?</h2>
+    <div class="card">
+      <div class="lbl" style="margin-bottom:6px">BodyLog에서 삭제돼요</div>
+      <p>· 대화 원문과 정리된 항목<br>· 몸 날씨와 캘린더 표시</p>
+    </div>
+    <div class="card" style="background:var(--warn-soft);border-color:#F1DDB6">
+      <div class="lbl" style="color:var(--warn);margin-bottom:6px">그대로 남아요</div>
+      <p>· 11.08 진료 신청서에 이미 첨부된 요약 사본</p>
+      <p class="note" style="margin-top:6px">이 사본은 진료앱·의료기관의 의료기록 보존 정책을 따라요. 정정 요청은 진료앱 고객센터에서 할 수 있어요.</p>
+    </div>
+    <button class="note" style="text-decoration:underline">BodyLog 전체 기록 삭제 · 동의 철회</button>
+  </div>
+  <div class="foot"><button class="btn pri" style="background:#B3261E" onclick="go('calendar')">삭제하기</button><button class="btn txt" onclick="go('calendar')">취소</button></div>`},
+];
+
+let cur = 0;
+function render(){
+  document.getElementById('phone').innerHTML = screens[cur].html();
+  document.querySelectorAll('.rail button').forEach((b,i)=>b.classList.toggle('on', i===cur));
+  if(!shot) try{ history.replaceState(null,'','?s='+screens[cur].id); }catch(e){}
+}
+function go(id){ cur = screens.findIndex(s=>s.id===id); render(); }
+function prev(){ cur = Math.max(0,cur-1); render(); }
+document.getElementById('rail').insertAdjacentHTML('beforeend', screens.map((s,i)=>`<button onclick="cur=${i};render()">${s.name}</button>`).join(''));
+const params = new URLSearchParams(location.search);
+const shot = params.has('shot');
+if(shot) document.documentElement.classList.add('shot');
+const q = params.get('s');
+if(q){ const i = screens.findIndex(s=>s.id===q); if(i>=0) cur = i; }
+render();
+</script>
+</body>
+</html>

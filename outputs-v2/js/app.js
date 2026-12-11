@@ -6,12 +6,15 @@
   PF.hero();
   PF.current = PF[PF.view](document.querySelector('#work'));
   const list = document.querySelector('.project-list');
-  order.forEach((key, index) => {
+  /* 전체 프로젝트 목록도 별자리별로 나눈다 */
+  order.forEach(key => {
+    const group = PF.groupOf(key);
+    if (group.items[0] === key) list.append(el('h3', 'project-group', `${group.name} · ${group.label}`));
     const project = PF.projects[key];
     const card = el('article', 'project-card');
     PF.paint(card, key);
     const summary = el('div');
-    summary.append(el('span', 'eyebrow', `0${index + 1} · ${project.role}`), el('h3', '', project.title), el('p', '', project.desc));
+    summary.append(el('span', 'eyebrow', `${PF.numberOf(key)} · ${project.role}`), el('h3', '', project.title), el('p', '', project.desc));
     const button = el('button', 'more-btn', '전체 내용 보기 →');
     button.type = 'button';
     button.setAttribute('aria-label', `${project.title} 전체 내용 보기`);

@@ -96,17 +96,16 @@ PF.coverRenderer = canvas => {
     if (!rise) return;
     const x = width / 2, y = mix(height * 0.43, northTop(), ease(span(p, 0.68, 0.97)));
     const breath = 1 + Math.sin(now * 0.0015) * 0.035;
-    halo(x, y, 112 * unit * breath * (0.6 + rise * 0.4), 0.82 * rise);
-    halo(x, y, 17 * unit, rise);
-    ctx.strokeStyle = `rgba(232,236,255,${0.65 * rise})`;
-    ctx.lineWidth = 1.2 * unit;
-    const arm = 27 * unit * rise;
-    ctx.beginPath();
-    ctx.moveTo(x - arm, y); ctx.lineTo(x + arm, y);
-    ctx.moveTo(x, y - arm); ctx.lineTo(x, y + arm);
-    ctx.stroke();
-    dot(x, y, 5.5 * unit, rise);
+    /* 딱딱한 십자선 대신, 프로필 장면과 같은 사진 같은 북극성(빛 번짐 + 가늘게 사라지는 광선) */
+    polaris ||= PF.drawPolaris();
+    const size = 250 * unit * breath * (0.6 + rise * 0.4);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = rise;
+    ctx.drawImage(polaris, x - size / 2, y - size / 2, size, size);
+    ctx.restore();
   };
+  let polaris = null;
 
   const render = (p, now = 0, drift = { x: 0, y: 0 }) => {
     /* 카메라가 뒤로 물러난다 */

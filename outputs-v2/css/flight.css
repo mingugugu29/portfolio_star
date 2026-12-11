@@ -4,6 +4,7 @@
 .flight-map .route{fill:none;stroke:#9bb6e655;stroke-width:1}
 .flight-map .trail{fill:none;stroke:#cfe3ff;stroke-width:1.8;filter:drop-shadow(0 0 6px #8ebcff)}
 .flight-map .node{fill:#d6e6ff;filter:drop-shadow(0 0 9px #8ebcff)}
+.flight-map .group-label{fill:#c9b98a;font:600 12px 'Malgun Gothic',sans-serif;letter-spacing:.12em;text-anchor:middle;transition:opacity .4s}
 .flight-map .node-label{fill:#b9cbe8;font:13px 'Malgun Gothic',sans-serif;text-anchor:middle;transition:opacity .4s}
 .flight-map .guide{fill:#fff;filter:drop-shadow(0 0 12px #bcd8ff) drop-shadow(0 0 26px #6f9dff)}
 .flight-map .north-guide{fill:none;stroke:#c7b885;stroke-dasharray:3 7;opacity:.55}
@@ -24,6 +25,8 @@
 .view-flight .is-active .slide-copy:before{opacity:1}
 
 @media(max-width:760px){
+ .flight-map .node-label{font-size:10px}
+ .flight-map .group-label{font-size:9.5px;letter-spacing:.03em}
  .view-flight .flight-intro{left:7%;top:13%}
  .view-flight .slide-copy:before{inset:-30px -40px}
 }
