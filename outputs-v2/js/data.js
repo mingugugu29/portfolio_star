@@ -4,7 +4,7 @@ PF.projects = {"woori": {"key": "woori", "title": "우리사이", "category": "M
 
 /* 3D 폰 데모: 실제 사용 녹화 영상(데모 데이터)과 직접 써 볼 웹앱 주소 */
 PF.projects.gurumi.demo = { video: "gurumi-demo.mp4", url: "https://gurumi.vercel.app/" };
-PF.projects.woori.demo = { url: "https://uxssg1.netlify.app/" };
+PF.projects.woori.demo = { url: "demos/woori/index.html" }; /* 12-08 After 프로토(한경/포트폴리오/우리사이_After) 사본. netlify 배포본은 예전 디자인 */
 PF.projects.bodylog.demo = { url: "demos/bodylog/index.html" };
 PF.projects.olive.demo = { url: "demos/olive/index.html" };
 PF.projects.nuvi.demo = { url: "https://nuvi-ny8m.onrender.com/" };
